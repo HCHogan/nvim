@@ -1,0 +1,5 @@
+result
+result-*
+.luarc.json
+.direnv/
+nvim-pack-lock.json
