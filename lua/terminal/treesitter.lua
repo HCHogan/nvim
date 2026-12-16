@@ -42,6 +42,9 @@ local function ensure_installed(ft)
       if err or not ok then
         return
       end
+      -- Invalidate Neovim's runtimepath directory cache so newly created
+      -- site/parser and site/queries directories are discovered immediately.
+      vim.o.rtp = vim.o.rtp
       for _, buf in ipairs(vim.api.nvim_list_bufs()) do
         if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buftype == "" then
           if vim.treesitter.language.get_lang(vim.bo[buf].filetype) == lang then
