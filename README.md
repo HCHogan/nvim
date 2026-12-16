@@ -30,5 +30,5 @@ nvim  # auto-installs pinned plugins via vim.pack
 To sync plugins after `git pull`:
 
 ```vim
-:lua vim.pack.update(nil, { target = 'lockfile' })
+:packupdate
 ```
