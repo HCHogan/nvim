@@ -62,33 +62,6 @@
         inherit system;
         overlays = [overlay];
       };
-      pluginTable = import ./nix/plugins.nix {inherit pkgs;};
-      allPluginPaths = map (e: "${e.pkg}") (
-        pluginTable.core
-        ++ pluginTable.terminal
-        ++ pluginTable.dev
-        ++ pluginTable.sharedDeps
-      );
-      luarc = pkgs.writeText "luarc.json" (builtins.toJSON {
-        "$schema" = "https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json";
-        runtime = {
-          version = "LuaJIT";
-          path = [
-            "lua/?.lua"
-            "lua/?/init.lua"
-          ];
-        };
-        diagnostics.globals = ["vim"];
-        workspace = {
-          checkThirdParty = false;
-          library =
-            [
-              "${pkgs.neovim-unwrapped}/share/nvim/runtime/lua"
-              "\${3rd}/luv/library"
-            ]
-            ++ map (p: "${p}/lua") allPluginPaths;
-        };
-      });
     in {
       default = pkgs.mkShell {
         packages = [
@@ -99,9 +72,6 @@
           pkgs.deadnix
           pkgs.just
         ];
-        shellHook = ''
-          ln -sf ${luarc} .luarc.json
-        '';
       };
     });
 

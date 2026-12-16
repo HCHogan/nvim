@@ -145,6 +145,7 @@ in {
     (entry vp.render-markdown-nvim {optional = true;})
     (entry vp.todo-comments-nvim {optional = true;})
     (entry vp.nvim-highlight-colors {optional = true;})
+    (entry vp.lazydev-nvim {optional = true;})
   ];
 
   # Loaded only by default (dev machines).

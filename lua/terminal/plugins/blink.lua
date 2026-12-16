@@ -3,7 +3,15 @@ local has_dap_compat = vim.g.my_profile == "dev" and pcall(require, "blink.compa
 
 local sources = {
   default = { "lsp", "path", "snippets", "buffer" },
+  per_filetype = {
+    lua = { "lazydev", "lsp", "path", "snippets", "buffer" },
+  },
   providers = {
+    lazydev = {
+      name = "LazyDev",
+      module = "lazydev.integrations.blink",
+      score_offset = 100,
+    },
     snippets = {
       opts = {
         search_paths = { vim.fs.joinpath(vim.g.my_config_dir, "snippets") },
@@ -18,7 +26,6 @@ if has_dap_compat then
     module = "blink.compat.source",
     score_offset = 100,
   }
-  sources.per_filetype = {}
   for _, ft in ipairs(dap_filetypes) do
     sources.per_filetype[ft] = { "dap" }
   end

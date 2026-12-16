@@ -82,6 +82,14 @@ return {
     vscode_eager = false,
   },
   {
+    name = "lazydev.nvim",
+    src = "https://github.com/folke/lazydev.nvim",
+    version = "ff2cbcba459b637ec3fd165a2be59b7bbaeedf0d",
+    group = "terminal",
+    lazy = true,
+    vscode_eager = false,
+  },
+  {
     name = "lean.nvim",
     src = "https://github.com/Julian/lean.nvim",
     version = "v2026.4.1",
