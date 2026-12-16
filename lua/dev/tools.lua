@@ -54,18 +54,6 @@ local specs = {
       })
     end,
   },
-  {
-    "typst-preview.nvim",
-    ft = "typst",
-    after = function()
-      require("typst-preview").setup({
-        dependencies_bin = {
-          tinymist = "tinymist",
-          websocat = "websocat",
-        },
-      })
-    end,
-  },
 }
 
 -- codesnap relies on a Rust native binary; only register when Nix-managed.

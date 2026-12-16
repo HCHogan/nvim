@@ -302,5 +302,19 @@ vim.api.nvim_create_autocmd("LspAttach", {
     if client and client.name == "tailwindcss" then
       vim.lsp.document_color.enable(true, { bufnr = buf, client_id = client.id }, { style = lsp_color_swatch })
     end
+    -- Built-in live preview via tinymist LSP (no separate preview plugin or websocat needed).
+    if client and client.name == "tinymist" then
+      local function start_preview()
+        client:exec_cmd({
+          title = "Start Typst Preview",
+          command = "tinymist.startDefaultPreview",
+          arguments = {},
+        }, { bufnr = buf })
+      end
+      map("n", "<leader>tp", start_preview, "Start Typst preview")
+      vim.api.nvim_buf_create_user_command(buf, "TypstPreview", start_preview, {
+        desc = "Start tinymist live Typst preview",
+      })
+    end
   end,
 })

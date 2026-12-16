@@ -274,14 +274,6 @@ return {
     vscode_eager = false,
   },
   {
-    name = "typst-preview.nvim",
-    src = "https://github.com/chomosuke/typst-preview.nvim",
-    version = "v1.6.0",
-    group = "default",
-    lazy = true,
-    vscode_eager = false,
-  },
-  {
     name = "vim-sleuth",
     src = "https://github.com/tpope/vim-sleuth",
     version = "be69bff86754b1aa5adcbb527d7fcd1635a84080",

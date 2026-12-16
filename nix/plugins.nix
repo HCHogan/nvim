@@ -13,11 +13,6 @@
     meta.homepage = "https://github.com/jeffrom/nvim-osc7577";
   };
 
-  # Strip nixpkgs's hardcoded tinymist/websocat paths (214 MiB); resolved from PATH instead.
-  typst-preview-nvim = vp.typst-preview-nvim.overrideAttrs {
-    postPatch = "";
-  };
-
   grammarNames = [
     # Neovim core & UI plugins (noice / render-markdown)
     "c"
@@ -151,6 +146,5 @@ in {
     })
     (entry vp.nvim-ts-autotag {optional = true;})
     (entry vp.package-info-nvim {optional = true;})
-    (entry typst-preview-nvim {optional = true;})
   ];
 }
