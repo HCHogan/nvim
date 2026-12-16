@@ -6,12 +6,28 @@ vim.g.my_profile = profile
 local config_dir = vim.g.my_config_dir or vim.fn.stdpath("config")
 vim.g.my_config_dir = config_dir
 
--- Non-Nix bootstrap via Neovim 0.12/0.13 built-in vim.pack.
+-- Non-Nix bootstrap via Neovim's built-in vim.pack.
 if not vim.g.nix_managed then
   -- Keep the machine-local lockfile out of stdpath('config') so git status stays clean.
   pcall(function()
     vim.o.packlockfile = vim.fs.joinpath(vim.fn.stdpath("state"), "nvim-pack-lock.json")
   end)
+
+  -- Auto-update treesitter parsers whenever `:packupdate` updates nvim-treesitter.
+  vim.api.nvim_create_autocmd("PackChanged", {
+    group = vim.api.nvim_create_augroup("pack-treesitter-update", { clear = true }),
+    callback = function(ev)
+      if ev.data.spec.name == "nvim-treesitter" and ev.data.kind == "update" then
+        if vim.fn.executable("tree-sitter") ~= 1 then
+          return
+        end
+        if not ev.data.active then
+          vim.cmd.packadd("nvim-treesitter")
+        end
+        vim.cmd("TSUpdate")
+      end
+    end,
+  })
 
   local ok, lock_entries = pcall(require, "plugins_lock")
   if ok and type(lock_entries) == "table" then

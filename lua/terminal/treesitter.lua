@@ -1,16 +1,66 @@
--- Neovim 0.13 native Treesitter highlighting, folding, and nvim-treesitter indent.
+-- Native Treesitter highlighting, folding, and nvim-treesitter indent.
+-- On non-Nix machines with `tree-sitter` CLI available, missing parsers are
+-- installed on demand in the background and attached once ready.
+local installing = {}
+
+local function attach(buf)
+  if not vim.api.nvim_buf_is_valid(buf) then
+    return false
+  end
+  if not pcall(vim.treesitter.start, buf) then
+    return false
+  end
+  for _, win in ipairs(vim.fn.win_findbuf(buf)) do
+    vim.wo[win].foldmethod = "expr"
+    vim.wo[win].foldexpr = "v:lua.vim.treesitter.foldexpr()"
+  end
+  vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  return true
+end
+
+local function ensure_installed(ft)
+  if vim.g.nix_managed or vim.fn.executable("tree-sitter") ~= 1 then
+    return
+  end
+  local lang = vim.treesitter.language.get_lang(ft)
+  if not lang or installing[lang] then
+    return
+  end
+
+  local ok_ts, ts = pcall(require, "nvim-treesitter")
+  if not ok_ts then
+    return
+  end
+  if not vim.list_contains(ts.get_available(), lang) or vim.list_contains(ts.get_installed(), lang) then
+    return
+  end
+
+  installing[lang] = true
+  ts.install({ lang }):await(function(err, ok)
+    vim.schedule(function()
+      installing[lang] = nil
+      if err or not ok then
+        return
+      end
+      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].buftype == "" then
+          if vim.treesitter.language.get_lang(vim.bo[buf].filetype) == lang then
+            attach(buf)
+          end
+        end
+      end
+    end)
+  end)
+end
+
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("treesitter-native", { clear = true }),
   callback = function(args)
     if vim.bo[args.buf].buftype ~= "" then
       return
     end
-    local ok = pcall(vim.treesitter.start, args.buf)
-    if not ok then
-      return
+    if not attach(args.buf) then
+      ensure_installed(args.match)
     end
-    vim.wo[0][0].foldmethod = "expr"
-    vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
-    vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
   end,
 })
