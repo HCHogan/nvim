@@ -280,11 +280,11 @@ return {
 
   {
     "render-markdown.nvim",
-    ft = { "markdown", "blink-cmp-documentation", "blink-cmp-signature" },
+    -- Load on DeferredUIEnter (not just ft=markdown) so snacks.picker's markdown
+    -- previewer finds package.loaded["render-markdown"] before any .md is opened.
+    event = "DeferredUIEnter",
     after = function()
-      require("render-markdown").setup({
-        file_types = { "markdown", "blink-cmp-documentation", "blink-cmp-signature" },
-      })
+      require("render-markdown").setup({})
     end,
   },
 
