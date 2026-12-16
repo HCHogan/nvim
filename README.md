@@ -1,13 +1,13 @@
-# Hank's Neovim 0.13 Config
+# Hank's Neovim Config
 
-Nix-packaged Neovim 0.13 configuration with pure Lua config at the repository root and a standalone `vim.pack` fallback for non-Nix machines.
+Nix-packaged Neovim configuration with pure Lua config at the repository root and a standalone `vim.pack` fallback for non-Nix machines.
 
 - **No bundled LSPs/formatters/linters**: every server is enabled on `VimEnter` only when its executable is found on `PATH` (project devshell > user profile > system).
 - **Two variants** from one Lua tree:
   - `packages.<system>.default`: full terminal editing, language plugins (Rust, Haskell, Lean, Java, Agda, Typst, etc.), DAP, and 49 Treesitter grammars.
   - `packages.<system>.vscode`: minimal VS Code embedded instance (`lua/core/` + `lua/vscode/`).
   - `packages.<system>.nvim-dev`: live development wrapper reading the repo root directly (no rebuild needed when editing Lua).
-- **Non-Nix fallback**: `just lock` (`nix run .#gen-lock`) exports [`lua/plugins_lock.lua`](./lua/plugins_lock.lua) from [`nix/plugins.nix`](./nix/plugins.nix). Clone directly to `~/.config/nvim` on any Neovim 0.12/0.13 machine without Nix and `init.lua` will bootstrap the same pinned plugins via `vim.pack.add()`.
+- **Non-Nix fallback**: `just lock` (`nix run .#gen-lock`) exports [`lua/plugins_lock.lua`](./lua/plugins_lock.lua) from [`nix/plugins.nix`](./nix/plugins.nix). Clone directly to `~/.config/nvim` on a non-Nix machine and `init.lua` will bootstrap the same pinned plugins via `vim.pack.add()`.
 
 ## Commands
 
