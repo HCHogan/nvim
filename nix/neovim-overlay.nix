@@ -35,20 +35,12 @@ final: _prev: let
     };
 
   tsFull = {
-    plugin = pluginTable.mkTreesitter pluginTable.fullGrammarNames;
-    optional = false;
-  };
-  tsLite = {
-    plugin = pluginTable.mkTreesitter pluginTable.liteGrammarNames;
+    plugin = pluginTable.mkTreesitter pluginTable.grammarNames;
     optional = false;
   };
 
-  devPlugins =
+  defaultPlugins =
     [tsFull]
-    ++ toPluginSpecs (pluginTable.sharedDeps ++ pluginTable.core ++ pluginTable.terminal ++ pluginTable.dev);
-
-  litePlugins =
-    [tsLite]
     ++ toPluginSpecs (pluginTable.sharedDeps ++ pluginTable.core ++ pluginTable.terminal);
 
   vscodePlugins =
@@ -69,16 +61,10 @@ final: _prev: let
 in {
   hankNvim = {
     default = mkNeovim {
-      profile = "dev";
-      plugins = devPlugins;
+      profile = "default";
+      plugins = defaultPlugins;
       inherit configDir;
       extraEnv = devExtraEnv;
-    };
-
-    lite = mkNeovim {
-      profile = "lite";
-      plugins = litePlugins;
-      inherit configDir;
     };
 
     vscode = mkNeovim {
@@ -91,8 +77,8 @@ in {
     };
 
     dev = mkNeovim {
-      profile = "dev";
-      plugins = devPlugins;
+      profile = "default";
+      plugins = defaultPlugins;
       inherit configDir;
       devMode = true;
       extraEnv = devExtraEnv;

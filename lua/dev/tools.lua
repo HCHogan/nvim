@@ -58,7 +58,12 @@ local specs = {
     "typst-preview.nvim",
     ft = "typst",
     after = function()
-      require("typst-preview").setup({})
+      require("typst-preview").setup({
+        dependencies_bin = {
+          tinymist = "tinymist",
+          websocat = "websocat",
+        },
+      })
     end,
   },
 }

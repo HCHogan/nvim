@@ -51,7 +51,7 @@
       ++ deps
     );
 
-  # Order matters for deduplication: earlier groups (core < terminal < dev) win.
+  # Order matters for deduplication: earlier groups (core < default) win.
   rawEntries =
     [
       {
@@ -63,9 +63,8 @@
       }
     ]
     ++ lib.concatMap (collectWithDeps "core") pluginTable.core
-    ++ lib.concatMap (collectWithDeps "terminal") pluginTable.sharedDeps
-    ++ lib.concatMap (collectWithDeps "terminal") pluginTable.terminal
-    ++ lib.concatMap (collectWithDeps "dev") pluginTable.dev;
+    ++ lib.concatMap (collectWithDeps "default") pluginTable.sharedDeps
+    ++ lib.concatMap (collectWithDeps "default") pluginTable.terminal;
 
   # Deduplicate by name, preserving first (most broadly-needed) group.
   deduped =

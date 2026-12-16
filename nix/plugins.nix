@@ -13,24 +13,12 @@
     meta.homepage = "https://github.com/jeffrom/nvim-osc7577";
   };
 
-  # Lite hosts carry grammars for config editing; dev and vscode get the full set.
-  liteGrammarNames = [
-    "bash"
-    "c"
-    "cpp"
-    "json"
-    "lua"
-    "markdown"
-    "markdown_inline"
-    "nix"
-    "regex"
-    "toml"
-    "vim"
-    "vimdoc"
-    "yaml"
-  ];
+  # Strip nixpkgs's hardcoded tinymist/websocat paths (214 MiB); resolved from PATH instead.
+  typst-preview-nvim = vp.typst-preview-nvim.overrideAttrs {
+    postPatch = "";
+  };
 
-  fullGrammarNames = [
+  grammarNames = [
     # Neovim core & UI plugins (noice / render-markdown)
     "c"
     "lua"
@@ -104,7 +92,7 @@
     }
     // extra;
 in {
-  inherit liteGrammarNames fullGrammarNames mkTreesitter;
+  inherit grammarNames mkTreesitter;
 
   # Dependencies shared by lazy plugins; kept in start/ so lz.n packadd never misses them.
   sharedDeps = [
@@ -112,7 +100,7 @@ in {
     (entry vp.nui-nvim {})
   ];
 
-  # Loaded by all three variants (default, lite, vscode).
+  # Loaded by both default and vscode variants.
   core = [
     (entry vp.mini-nvim {})
     (entry vp.flash-nvim {
@@ -125,7 +113,7 @@ in {
     })
   ];
 
-  # Loaded by lite and default (terminal UI, editing, LSP, completion, formatting).
+  # Loaded by the default terminal variant.
   terminal = [
     (entry vp.lz-n {})
     (entry vp.nvim-lspconfig {})
@@ -135,6 +123,16 @@ in {
     (entry vp.blink-cmp {})
     (entry vp.evergarden-nvim {})
     (entry nvim-osc7577 {})
+
+    (entry vp.rustaceanvim {})
+    (entry vp.haskell-tools-nvim {})
+    (entry vp.nvim-jdtls {})
+    (entry vp.nvim-dap {})
+    (entry vp.nvim-dap-ui {})
+    (entry vp.blink-compat {})
+    (entry vp.cmp-dap {})
+    (entry vp.nvim-lint {})
+    (entry vp.cornelis {skipNonNix = true;})
 
     (entry vp.noice-nvim {optional = true;})
     (entry vp.smart-splits-nvim {optional = true;})
@@ -146,20 +144,6 @@ in {
     (entry vp.todo-comments-nvim {optional = true;})
     (entry vp.nvim-highlight-colors {optional = true;})
     (entry vp.lazydev-nvim {optional = true;})
-  ];
-
-  # Loaded only by default (dev machines).
-  dev = [
-    (entry vp.rustaceanvim {})
-    (entry vp.haskell-tools-nvim {})
-    (entry vp.nvim-jdtls {})
-    (entry vp.nvim-dap {})
-    (entry vp.nvim-dap-ui {})
-    (entry vp.blink-compat {})
-    (entry vp.cmp-dap {})
-    (entry vp.nvim-lint {})
-    (entry vp.cornelis {skipNonNix = true;})
-
     (entry vp.lean-nvim {optional = true;})
     (entry vp.codesnap-nvim {
       optional = true;
@@ -167,6 +151,6 @@ in {
     })
     (entry vp.nvim-ts-autotag {optional = true;})
     (entry vp.package-info-nvim {optional = true;})
-    (entry vp.typst-preview-nvim {optional = true;})
+    (entry typst-preview-nvim {optional = true;})
   ];
 }

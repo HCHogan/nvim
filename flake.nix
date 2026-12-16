@@ -25,7 +25,6 @@
       };
     in {
       default = pkgs.hankNvim.default;
-      lite = pkgs.hankNvim.lite;
       vscode = pkgs.hankNvim.vscode;
       nvim-dev = pkgs.hankNvim.dev;
     });

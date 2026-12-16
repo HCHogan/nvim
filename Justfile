@@ -10,9 +10,9 @@ dev *args:
 lock:
     nix run .#gen-lock
 
-# Build all three variants
+# Build default and vscode variants
 build-all:
-    nix build .#default .#lite .#vscode --no-link
+    nix build .#default .#vscode --no-link
 
 # Run flake checks + Nix formatting/deadnix lint
 check:

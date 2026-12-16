@@ -1,5 +1,5 @@
 local dap_filetypes = { "dap-repl", "dapui_watches", "dapui_hover" }
-local has_dap_compat = vim.g.my_profile == "dev" and pcall(require, "blink.compat")
+local has_dap_compat = pcall(require, "blink.compat")
 
 local sources = {
   default = { "lsp", "path", "snippets", "buffer" },

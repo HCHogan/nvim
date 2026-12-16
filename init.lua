@@ -1,8 +1,6 @@
--- Entry point for all three variants (dev, lite, vscode), both Nix-managed and standalone.
+-- Entry point for default and vscode variants, both Nix-managed and standalone.
 -- On Nix, nix/mkNeovim.nix pre-sets vim.g.nix_managed, vim.g.my_profile, and vim.g.my_config_dir.
-local profile = vim.g.my_profile
-  or vim.env.NVIM_PROFILE
-  or (vim.g.vscode and "vscode" or "lite")
+local profile = vim.g.my_profile or (vim.g.vscode and "vscode" or "default")
 vim.g.my_profile = profile
 
 local config_dir = vim.g.my_config_dir or vim.fn.stdpath("config")
@@ -19,10 +17,7 @@ if not vim.g.nix_managed then
   if ok and type(lock_entries) == "table" then
     local wanted_groups = { core = true }
     if profile ~= "vscode" then
-      wanted_groups.terminal = true
-    end
-    if profile == "dev" then
-      wanted_groups.dev = true
+      wanted_groups.default = true
     end
 
     local eager_specs = {}
@@ -63,7 +58,4 @@ if profile == "vscode" then
 end
 
 require("terminal")
-
-if profile == "dev" then
-  require("dev")
-end
+require("dev")

@@ -42,11 +42,8 @@ local wk_spec = {
   wk_entry("if", "󰊕", "purple", { mode = { "x", "o" } }),
   wk_entry("ac", "󰆧", "cyan", { mode = { "x", "o" } }),
   wk_entry("ic", "󰆧", "cyan", { mode = { "x", "o" } }),
+  wk_group("<leader>d", "Debugger", "󰃤", "red"),
 }
-
-if vim.g.my_profile == "dev" then
-  table.insert(wk_spec, wk_group("<leader>d", "Debugger", "󰃤", "red"))
-end
 
 return {
   {
