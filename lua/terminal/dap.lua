@@ -62,7 +62,7 @@ local lldb_configurations = {
 dap.configurations.c = lldb_configurations
 dap.configurations.cpp = lldb_configurations
 
--- Merge DAP config into rustaceanvim (defined in lua/dev/lang.lua).
+-- Merge DAP config into rustaceanvim (defined in lua/terminal/lang.lua).
 if type(vim.g.rustaceanvim) == "table" then
   local rust_cfg = vim.deepcopy(vim.g.rustaceanvim)
   if is_darwin then

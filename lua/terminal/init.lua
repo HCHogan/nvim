@@ -1,7 +1,10 @@
--- Shared terminal Neovim setup (loaded by both lite and dev profiles).
+-- Full terminal Neovim setup (loaded by the default profile).
 require("terminal.options")
 require("terminal.keymaps")
 require("terminal.autocmds")
 require("terminal.treesitter")
 require("terminal.plugins")
 require("terminal.lsp")
+require("terminal.lang")
+require("terminal.java")
+require("terminal.dap")

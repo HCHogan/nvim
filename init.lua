@@ -58,4 +58,3 @@ if profile == "vscode" then
 end
 
 require("terminal")
-require("dev")

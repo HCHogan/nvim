@@ -104,7 +104,7 @@ local external_servers = {
     },
   },
 
-  -- Java config lives in lua/dev/java.lua; cmd is a function so declare exe explicitly.
+  -- Java config lives in lua/terminal/java.lua; cmd is a function so declare exe explicitly.
   jdtls = {
     exe = "jdtls",
   },
