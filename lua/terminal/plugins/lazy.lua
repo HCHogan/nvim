@@ -280,9 +280,11 @@ return {
 
   {
     "render-markdown.nvim",
-    ft = "markdown",
+    ft = { "markdown", "blink-cmp-documentation", "blink-cmp-signature" },
     after = function()
-      require("render-markdown").setup({})
+      require("render-markdown").setup({
+        file_types = { "markdown", "blink-cmp-documentation", "blink-cmp-signature" },
+      })
     end,
   },
 
