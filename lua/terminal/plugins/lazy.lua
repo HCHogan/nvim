@@ -239,7 +239,7 @@ local specs = {
           local gitsigns = require("gitsigns")
           local function map(mode, lhs, rhs, opts)
             opts = opts or {}
-            opts.buffer = bufnr
+            opts.buf = bufnr
             vim.keymap.set(mode, lhs, rhs, opts)
           end
 
@@ -287,7 +287,6 @@ local specs = {
 
   {
     "conform.nvim",
-    event = "BufWritePre",
     cmd = { "ConformInfo" },
     keys = {
       {

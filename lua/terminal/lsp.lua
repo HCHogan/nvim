@@ -1,13 +1,7 @@
 -- External LSP configuration: zero language servers are bundled in Neovim.
--- Every server is configured via native vim.lsp.config and enabled on VimEnter
--- only when its executable is found on PATH (devshell > home profile > system).
-local react_filetypes = {
-  "javascript",
-  "javascriptreact",
-  "typescript",
-  "typescriptreact",
-}
-
+-- Base server definitions (cmd, filetypes, root_markers/root_dir) come from
+-- nvim-lspconfig; this file only declares overrides and enables servers whose
+-- executable is found on PATH (devshell > home profile > system).
 local local_user = vim.env.USER or (vim.uv.os_get_passwd().username or "postgres")
 
 -- Custom end-of-word inline swatch for tailwind LSP document_color so it aligns
@@ -54,87 +48,34 @@ vim.lsp.config("*", {
 })
 
 -- Each entry:
---   exe    optional executable name for the PATH guard (required when upstream
+--   exe    explicit binary name for the PATH guard (only needed when upstream
 --          nvim-lspconfig defines cmd as a function)
---   config table passed to vim.lsp.config(name, config)
+--   config overrides merged on top of nvim-lspconfig's lsp/<name>.lua
 local external_servers = {
-  bashls = {
-    config = {
-      cmd = { "bash-language-server", "start" },
-      filetypes = { "bash", "sh" },
-      root_markers = { ".git" },
-      single_file_support = true,
-      settings = {
-        bashIde = {
-          globPattern = vim.env.GLOB_PATTERN or "*@(.sh|.inc|.bash|.command)",
-        },
-      },
-    },
-  },
+  bashls = {},
 
   clangd = {
     config = {
       cmd = { "clangd", "--background-index" },
-      filetypes = { "c", "cpp" },
-      root_markers = { ".clangd", "compile_commands.json" },
-      single_file_support = true,
     },
   },
 
   cssls = {
-    config = {
-      filetypes = { "css", "scss", "less" },
-      root_markers = { "package.json", ".git" },
-      init_options = { provideFormatter = true },
-      settings = {
-        css = { validate = true },
-        scss = { validate = true },
-        less = { validate = true },
-      },
-    },
+    exe = "vscode-css-language-server",
   },
 
-  elmls = {
-    config = {
-      filetypes = { "elm" },
-      root_markers = { "elm.json" },
-      init_options = {
-        elmReviewDiagnostics = "off",
-        skipInstallPackageConfirmation = false,
-        disableElmLSDiagnostics = false,
-        onlyUpdateDiagnosticsOnSave = false,
-      },
-    },
-  },
+  elmls = {},
 
   html = {
-    config = {
-      filetypes = { "html" },
-      root_markers = { "package.json", ".git" },
-      init_options = {
-        provideFormatter = true,
-        embeddedLanguages = {
-          css = true,
-          javascript = true,
-        },
-        configurationSection = { "html", "css", "javascript" },
-      },
-    },
+    exe = "vscode-html-language-server",
   },
 
   jsonls = {
-    config = {
-      filetypes = { "json", "jsonc" },
-      root_markers = { ".git" },
-      init_options = { provideFormatter = true },
-    },
+    exe = "vscode-json-language-server",
   },
 
   lua_ls = {
     config = {
-      cmd = { "lua-language-server" },
-      filetypes = { "lua" },
-      root_markers = { ".luarc.json", ".luarc.jsonc", ".git" },
       settings = {
         Lua = {
           runtime = { version = "LuaJIT" },
@@ -144,21 +85,10 @@ local external_servers = {
     },
   },
 
-  neocmake = {
-    config = {
-      cmd = { "neocmakelsp", "--stdio" },
-      filetypes = { "cmake" },
-      root_markers = { ".git", "build", "cmake" },
-      single_file_support = true,
-    },
-  },
+  neocmake = {},
 
   nil_ls = {
     config = {
-      cmd = { "nil" },
-      filetypes = { "nix" },
-      root_markers = { ".git", "flake.nix", "flake.lock" },
-      single_file_support = true,
       settings = {
         ["nil"] = {
           nix = {
@@ -171,9 +101,6 @@ local external_servers = {
 
   postgres_lsp = {
     config = {
-      cmd = { "postgres-language-server", "lsp-proxy" },
-      filetypes = { "sql" },
-      root_markers = { "postgres-language-server.jsonc", ".git" },
       workspace_required = false,
       settings = {
         db = {
@@ -185,7 +112,6 @@ local external_servers = {
     },
   },
 
-  -- Keep upstream cmd function (prefers project node_modules/.bin) and root_dir.
   tailwindcss = {
     exe = "tailwindcss-language-server",
     config = {
@@ -197,34 +123,14 @@ local external_servers = {
     },
   },
 
-  taplo = {
-    config = {
-      cmd = { "taplo", "lsp", "stdio" },
-      filetypes = { "toml" },
-      root_markers = { ".taplo.toml", "taplo.toml", ".git" },
-    },
-  },
+  taplo = {},
 
-  tinymist = {
-    config = {
-      cmd = { "tinymist" },
-      filetypes = { "typst" },
-      root_markers = { ".git" },
-    },
-  },
+  tinymist = {},
 
-  ty = {
-    config = {
-      cmd = { "ty", "server" },
-      filetypes = { "python" },
-      root_markers = { "ty.toml", "pyproject.toml", "requirements.txt", ".git" },
-    },
-  },
+  ty = {},
 
   vtsls = {
     config = {
-      cmd = { "vtsls", "--stdio" },
-      filetypes = react_filetypes,
       settings = {
         vtsls = {
           experimental = {
@@ -247,10 +153,8 @@ local external_servers = {
   },
 
   yamlls = {
+    exe = "yaml-language-server",
     config = {
-      cmd = { "yaml-language-server", "--stdio" },
-      filetypes = { "yaml", "yaml.docker-compose", "yaml.gitlab" },
-      root_markers = { ".git" },
       settings = {
         redhat = {
           telemetry = { enabled = false },
@@ -279,8 +183,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("lsp-keymaps-and-color", { clear = true }),
   callback = function(args)
     local buf = args.buf
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
     local function map(mode, lhs, rhs, desc)
-      vim.keymap.set(mode, lhs, rhs, { buffer = buf, silent = true, desc = desc })
+      vim.keymap.set(mode, lhs, rhs, { buf = buf, silent = true, desc = desc })
     end
 
     map("n", "gd", vim.lsp.buf.definition, "Go to definition")
@@ -288,7 +193,13 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("n", "gr", vim.lsp.buf.references, "References")
     map("n", "gi", vim.lsp.buf.implementation, "Go to implementation")
     map("n", "<leader>lr", vim.lsp.buf.rename, "Rename symbol")
-    map("n", "<leader>la", vim.lsp.buf.code_action, "Code action")
+    if client and client.name == "rust-analyzer" then
+      map("n", "<leader>la", function()
+        vim.cmd.RustLsp("codeAction")
+      end, "Code action (rust-analyzer)")
+    else
+      map("n", "<leader>la", vim.lsp.buf.code_action, "Code action")
+    end
     map("n", "<leader>ld", function()
       vim.diagnostic.open_float()
     end, "Hover diagnostic")
@@ -301,11 +212,11 @@ vim.api.nvim_create_autocmd("LspAttach", {
       vim.lsp.inlay_hint.enable(not enabled, { bufnr = buf })
     end, "Toggle inlay hints")
 
-    local client = vim.lsp.get_client_by_id(args.data.client_id)
     -- Only tailwind uses LSP documentColor; cssls would double-render with highlight-colors.
     if client and client.name == "tailwindcss" then
       vim.lsp.document_color.enable(true, { bufnr = buf, client_id = client.id }, { style = lsp_color_swatch })
     end
+
     -- Built-in live preview via tinymist LSP (no separate preview plugin or websocat needed).
     if client and client.name == "tinymist" then
       local function start_preview()

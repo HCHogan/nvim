@@ -3,6 +3,14 @@
 -- installed on demand in the background and attached once ready.
 local installing = {}
 
+-- Languages where Neovim's built-in indent/*.vim behaves better than treesitter indent.
+local skip_ts_indent = {
+  haskell = true,
+  markdown = true,
+  python = true,
+  yaml = true,
+}
+
 local function attach(buf)
   if not vim.api.nvim_buf_is_valid(buf) then
     return false
@@ -14,7 +22,9 @@ local function attach(buf)
     vim.wo[win].foldmethod = "expr"
     vim.wo[win].foldexpr = "v:lua.vim.treesitter.foldexpr()"
   end
-  vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  if not skip_ts_indent[vim.bo[buf].filetype] then
+    vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  end
   return true
 end
 

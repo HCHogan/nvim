@@ -78,7 +78,7 @@ function M.setup()
             focus_id = "textDocument/hover",
           })
         end, args.buf)
-      end, { buffer = args.buf, desc = "Hover documentation" })
+      end, { buf = args.buf, desc = "Hover documentation" })
     end,
   })
 

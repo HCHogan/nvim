@@ -23,7 +23,7 @@ vim.opt.showmode = false
 vim.opt.breakindent = true
 vim.opt.undofile = true
 vim.opt.signcolumn = "yes:1"
-vim.opt.updatetime = 125
+vim.opt.updatetime = 250
 vim.opt.splitright = true
 vim.opt.splitbelow = true
 vim.opt.inccommand = "split"
@@ -37,7 +37,7 @@ vim.opt.cmdheight = 0
 -- cmdheight = 0 hides the default last line; route showcmd into statusline (%S).
 vim.opt.showcmdloc = "statusline"
 -- Add "A" (skip swap E325 prompt that breaks snacks picker jumps) and "W" (no "written").
-vim.opt.shortmess = "ltToOCFAW"
+vim.opt.shortmess:append("AW")
 vim.opt.fillchars = { eob = " " }
 
 vim.diagnostic.config({

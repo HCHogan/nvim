@@ -84,9 +84,7 @@ function M.setup()
         },
       },
       menu = {
-        auto_show = function(ctx)
-          return ctx.mode ~= "cmdline"
-        end,
+        auto_show = true,
         border = "rounded",
         winhighlight = "Normal:NormalFloat,FloatBorder:FloatBorder,CursorLine:PmenuSel,Search:None",
         draw = {

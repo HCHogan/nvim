@@ -76,21 +76,11 @@ vim.g.rustaceanvim = {
 }
 
 vim.api.nvim_create_autocmd("FileType", {
-  group = vim.api.nvim_create_augroup("rust-extra", { clear = true }),
-  pattern = "rust",
-  callback = function(args)
-    vim.keymap.set("n", "<leader>la", function()
-      vim.cmd.RustLsp("codeAction")
-    end, { silent = true, buffer = args.buf, desc = "Code action (rust-analyzer)" })
-  end,
-})
-
-vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("haskell-extra", { clear = true }),
   pattern = "haskell",
   callback = function(args)
     local ht = require("haskell-tools")
-    local opts = { noremap = true, silent = true, buffer = args.buf }
+    local opts = { silent = true, buf = args.buf }
     vim.keymap.set("n", "<leader>ll", vim.lsp.codelens.run, vim.tbl_extend("force", opts, { desc = "Run code lens" }))
     vim.keymap.set(
       "n",
