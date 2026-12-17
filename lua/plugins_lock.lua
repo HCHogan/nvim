@@ -6,7 +6,7 @@ return {
     src = "https://github.com/Saghen/blink.cmp",
     version = "v1.10.2",
     group = "default",
-    lazy = false,
+    lazy = true,
     vscode_eager = false,
   },
   {
@@ -14,7 +14,7 @@ return {
     src = "https://github.com/Saghen/blink.compat",
     version = "1454f14a8d855a578ceeba77c62538fa1459a67c",
     group = "default",
-    lazy = false,
+    lazy = true,
     vscode_eager = false,
   },
   {
@@ -22,7 +22,7 @@ return {
     src = "https://github.com/rcarriga/cmp-dap",
     version = "ea92773e84c0ad3288c3bc5e452ac91559669087",
     group = "default",
-    lazy = false,
+    lazy = true,
     vscode_eager = false,
   },
   {
@@ -134,7 +134,7 @@ return {
     src = "https://codeberg.org/mfussenegger/nvim-dap",
     version = "cfa2d58f4537aca6ca83e2de1a0d9f1491121264",
     group = "default",
-    lazy = false,
+    lazy = true,
     vscode_eager = false,
   },
   {
@@ -142,7 +142,7 @@ return {
     src = "https://github.com/rcarriga/nvim-dap-ui",
     version = "cc9dd33aade7f20bae414d0cba163bc60d4d4b43",
     group = "default",
-    lazy = false,
+    lazy = true,
     vscode_eager = false,
   },
   {
@@ -158,7 +158,7 @@ return {
     src = "https://codeberg.org/mfussenegger/nvim-jdtls",
     version = "6e9d953f0b82bccdb834cfde0e893f3119c22592",
     group = "default",
-    lazy = false,
+    lazy = true,
     vscode_eager = false,
   },
   {
@@ -166,7 +166,7 @@ return {
     src = "https://codeberg.org/mfussenegger/nvim-lint",
     version = "6bf29b9dbdad60b38b489b23309c22ba6d4c915a",
     group = "default",
-    lazy = false,
+    lazy = true,
     vscode_eager = false,
   },
   {

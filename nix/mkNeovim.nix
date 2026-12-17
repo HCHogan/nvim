@@ -34,6 +34,7 @@
 
   # Hermetic startup: strip ~/.config/nvim from rtp so stale files never shadow the Nix store config.
   hermeticLuaRC = ''
+    vim.loader.enable()
     vim.g.nix_managed = true
     vim.g.my_profile = "${profile}"
     vim.g.my_config_dir = "${nvimConfigPkg}"
@@ -47,6 +48,7 @@
 
   # Live dev mode: load the repo root directly from $NVIM_DEV_DIR or the current working directory.
   liveDevLuaRC = ''
+    vim.loader.enable()
     vim.g.nix_managed = true
     vim.g.my_profile = "${profile}"
     do

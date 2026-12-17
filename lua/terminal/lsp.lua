@@ -30,9 +30,27 @@ local function lsp_color_swatch(bufnr, range, hex_code)
   })
 end
 
--- Shared capabilities for every server.
+-- Shared capabilities for every server (includes blink.cmp completion fields
+-- statically so blink.cmp can stay lazy-loaded until InsertEnter/CmdlineEnter).
 vim.lsp.config("*", {
-  capabilities = require("blink.cmp").get_lsp_capabilities(nil, true),
+  capabilities = {
+    textDocument = {
+      completion = {
+        dynamicRegistration = false,
+        insertTextMode = 1,
+        completionItem = {
+          snippetSupport = true,
+          commitCharactersSupport = false,
+          preselectSupport = false,
+          insertReplaceSupport = true,
+          insertTextModeSupport = { valueSet = { 1 } },
+          resolveSupport = {
+            properties = { "documentation", "detail", "additionalTextEdits", "command", "data" },
+          },
+        },
+      },
+    },
+  },
 })
 
 -- Each entry:
@@ -102,11 +120,6 @@ local external_servers = {
         configurationSection = { "html", "css", "javascript" },
       },
     },
-  },
-
-  -- Java config lives in lua/terminal/java.lua; cmd is a function so declare exe explicitly.
-  jdtls = {
-    exe = "jdtls",
   },
 
   jsonls = {
@@ -251,25 +264,16 @@ for name, srv in pairs(external_servers) do
   if srv.config then
     vim.lsp.config(name, srv.config)
   end
+  local executable = srv.exe
+  if not executable then
+    local lsp_config = vim.lsp.config[name]
+    local cmd = type(lsp_config) == "table" and lsp_config.cmd or nil
+    executable = type(cmd) == "table" and cmd[1] or nil
+  end
+  if type(executable) == "string" and vim.fn.executable(executable) == 1 then
+    vim.lsp.enable(name)
+  end
 end
-
-vim.api.nvim_create_autocmd("VimEnter", {
-  group = vim.api.nvim_create_augroup("external-lsp", { clear = true }),
-  desc = "Enable configured language servers already available on PATH",
-  callback = function()
-    for server, srv in pairs(external_servers) do
-      local executable = srv.exe
-      if not executable then
-        local lsp_config = vim.lsp.config[server]
-        local cmd = type(lsp_config) == "table" and lsp_config.cmd or nil
-        executable = type(cmd) == "table" and cmd[1] or nil
-      end
-      if type(executable) == "string" and vim.fn.executable(executable) == 1 then
-        vim.lsp.enable(server)
-      end
-    end
-  end,
-})
 
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("lsp-keymaps-and-color", { clear = true }),

@@ -1,3 +1,5 @@
+vim.loader.enable()
+
 -- Entry point for default and vscode variants, both Nix-managed and standalone.
 -- On Nix, nix/mkNeovim.nix pre-sets vim.g.nix_managed, vim.g.my_profile, and vim.g.my_config_dir.
 local profile = vim.g.my_profile or (vim.g.vscode and "vscode" or "default")

@@ -1,5 +1,40 @@
--- Rust (rustaceanvim)
+-- Rust (rustaceanvim) & Haskell (haskell-tools) lightweight globals and FileType hooks.
+local is_darwin = vim.uv.os_uname().sysname == "Darwin"
+local codelldb_cmd = vim.env.NVIM_CODELLDB_PATH or (vim.fn.executable("codelldb") == 1 and "codelldb" or nil)
+
+local rust_dap
+if is_darwin then
+  rust_dap = {
+    adapter = {
+      type = "executable",
+      name = "lldb",
+      command = "/usr/bin/xcrun",
+      args = { "lldb-dap" },
+    },
+    configuration = {
+      name = "Rust debug client",
+      type = "lldb",
+      request = "launch",
+      stopOnEntry = false,
+      -- Avoid integratedTerminal timeout on macOS lldb-dap.
+      console = "internalConsole",
+    },
+  }
+elseif codelldb_cmd then
+  rust_dap = {
+    adapter = {
+      type = "server",
+      port = "${port}",
+      executable = {
+        command = codelldb_cmd,
+        args = { "--port", "${port}" },
+      },
+    },
+  }
+end
+
 vim.g.rustaceanvim = {
+  dap = rust_dap,
   server = {
     default_settings = {
       ["rust-analyzer"] = {
@@ -50,7 +85,6 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
--- Haskell (haskell-tools)
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("haskell-extra", { clear = true }),
   pattern = "haskell",
@@ -58,38 +92,11 @@ vim.api.nvim_create_autocmd("FileType", {
     local ht = require("haskell-tools")
     local opts = { noremap = true, silent = true, buffer = args.buf }
     vim.keymap.set("n", "<leader>ll", vim.lsp.codelens.run, vim.tbl_extend("force", opts, { desc = "Run code lens" }))
-    vim.keymap.set("n", "<leader>le", ht.lsp.buf_eval_all, vim.tbl_extend("force", opts, { desc = "Evaluate all snippets" }))
+    vim.keymap.set(
+      "n",
+      "<leader>le",
+      ht.lsp.buf_eval_all,
+      vim.tbl_extend("force", opts, { desc = "Evaluate all snippets" })
+    )
   end,
-})
-
--- Linters (nvim-lint)
-local lint = require("lint")
-lint.linters_by_ft = {
-  swift = { "swiftlint" },
-  python = { "ruff" },
-  haskell = { "hlint" },
-}
-
-vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "InsertLeave" }, {
-  group = vim.api.nvim_create_augroup("nvim-lint", { clear = true }),
-  callback = function()
-    require("lint").try_lint()
-  end,
-})
-
--- Lean 4 (lazy-loaded on lean filetype)
-require("lz.n").load({
-  {
-    "lean.nvim",
-    ft = "lean",
-    after = function()
-      require("lean").setup({
-        mappings = true,
-        infoview = {
-          orientation = "vertical",
-          width = 40,
-        },
-      })
-    end,
-  },
 })

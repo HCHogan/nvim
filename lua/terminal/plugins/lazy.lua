@@ -54,6 +54,71 @@ local react_filetypes = {
 
 local specs = {
   {
+    "blink.cmp",
+    event = { "InsertEnter", "CmdlineEnter" },
+    after = function()
+      require("terminal.plugins.blink").setup()
+    end,
+  },
+
+  {
+    "nvim-dap",
+    cmd = { "DapContinue", "DapToggleBreakpoint", "DapNew" },
+    keys = require("terminal.dap").keys,
+    before = function()
+      pcall(vim.cmd.packadd, "nvim-nio")
+      pcall(vim.cmd.packadd, "nvim-dap-ui")
+      pcall(vim.cmd.packadd, "blink.compat")
+      pcall(vim.cmd.packadd, "cmp-dap")
+    end,
+    after = function()
+      require("terminal.dap").setup()
+    end,
+  },
+
+  {
+    "nvim-lint",
+    ft = { "swift", "python", "haskell" },
+    after = function()
+      local lint = require("lint")
+      lint.linters_by_ft = {
+        swift = { "swiftlint" },
+        python = { "ruff" },
+        haskell = { "hlint" },
+      }
+      vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "InsertLeave" }, {
+        group = vim.api.nvim_create_augroup("nvim-lint", { clear = true }),
+        callback = function()
+          lint.try_lint()
+        end,
+      })
+      lint.try_lint()
+    end,
+  },
+
+  {
+    "nvim-jdtls",
+    ft = "java",
+    after = function()
+      require("terminal.java").setup()
+    end,
+  },
+
+  {
+    "lean.nvim",
+    ft = "lean",
+    after = function()
+      require("lean").setup({
+        mappings = true,
+        infoview = {
+          orientation = "vertical",
+          width = 40,
+        },
+      })
+    end,
+  },
+
+  {
     "noice.nvim",
     event = "DeferredUIEnter",
     after = function()

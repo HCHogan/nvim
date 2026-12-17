@@ -4,7 +4,13 @@ require("terminal.keymaps")
 require("terminal.autocmds")
 require("terminal.treesitter")
 require("terminal.plugins")
-require("terminal.lsp")
 require("terminal.lang")
-require("terminal.java")
-require("terminal.dap")
+
+-- Defer LSP server configuration until the first buffer is opened or typed.
+vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile", "FileType" }, {
+  group = vim.api.nvim_create_augroup("terminal-lsp-lazy", { clear = true }),
+  once = true,
+  callback = function()
+    require("terminal.lsp")
+  end,
+})
