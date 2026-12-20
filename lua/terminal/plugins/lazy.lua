@@ -270,16 +270,17 @@ local specs = {
           map("n", "<leader>hs", gitsigns.stage_hunk, { desc = "Git stage hunk" })
           map("n", "<leader>hr", gitsigns.reset_hunk, { desc = "Git reset hunk" })
           map("n", "<leader>hS", gitsigns.stage_buffer, { desc = "Git stage buffer" })
-          map("n", "<leader>hu", gitsigns.undo_stage_hunk, { desc = "Git undo stage hunk" })
+          -- <leader>hs on a staged hunk unstages it; this unstages the whole buffer.
+          map("n", "<leader>hu", gitsigns.reset_buffer_index, { desc = "Git unstage buffer" })
           map("n", "<leader>hR", gitsigns.reset_buffer, { desc = "Git reset buffer" })
           map("n", "<leader>hp", gitsigns.preview_hunk, { desc = "Git preview hunk" })
+          map("n", "<leader>hi", gitsigns.preview_hunk_inline, { desc = "Git preview hunk inline" })
           map("n", "<leader>hb", gitsigns.blame_line, { desc = "Git blame line" })
           map("n", "<leader>hd", gitsigns.diffthis, { desc = "Git diff against index" })
           map("n", "<leader>hD", function()
             gitsigns.diffthis("@")
           end, { desc = "Git diff against last commit" })
           map("n", "<leader>tb", gitsigns.toggle_current_line_blame, { desc = "Toggle git blame line" })
-          map("n", "<leader>tD", gitsigns.toggle_deleted, { desc = "Toggle git deleted" })
         end,
       })
     end,
