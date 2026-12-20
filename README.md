@@ -2,7 +2,7 @@
 
 Nix-packaged Neovim configuration with pure Lua config at the repository root and a standalone `vim.pack` fallback for non-Nix machines.
 
-- **No bundled LSPs/formatters/linters**: every server is enabled on `VimEnter` only when its executable is found on `PATH` (project devshell > user profile > system).
+- **No bundled LSPs/formatters/linters**: when the first buffer is read or created, every server whose executable is found on `PATH` (project devshell > user profile > system) is enabled. `PATH` is checked only then: a devshell entered after Neovim started needs a restart.
 - **Two variants** from one Lua tree:
   - `packages.<system>.default`: full terminal editing, language plugins (Rust, Haskell, Lean, Java, Agda, Typst, etc.), DAP, and 49 Treesitter grammars.
   - `packages.<system>.vscode`: minimal VS Code embedded instance (`lua/core/` + `lua/vscode/`).
