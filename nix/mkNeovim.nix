@@ -79,14 +79,19 @@
       else hermeticLuaRC;
     wrapperArgs = envWrapperArgs;
   };
+  final =
+    if binName == "nvim"
+    then wrapped
+    else
+      pkgs.symlinkJoin {
+        name = "${binName}-${pkgs.neovim-unwrapped.version}";
+        paths = [wrapped];
+        postBuild = ''
+          mv "$out/bin/nvim" "$out/bin/${binName}"
+        '';
+      };
 in
-  if binName == "nvim"
-  then wrapped
-  else
-    pkgs.symlinkJoin {
-      name = "${binName}-${pkgs.neovim-unwrapped.version}";
-      paths = [wrapped];
-      postBuild = ''
-        mv "$out/bin/nvim" "$out/bin/${binName}"
-      '';
-    }
+  # Consumers (the VS Code extension in nix-config) read the snippets from here, not from the repo layout.
+  final.overrideAttrs (old: {
+    passthru = (old.passthru or {}) // {snippets = "${nvimConfigPkg}/snippets";};
+  })
