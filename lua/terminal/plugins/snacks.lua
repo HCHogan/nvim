@@ -1,4 +1,6 @@
-require("snacks").setup({
+local Snacks = require("snacks")
+
+Snacks.setup({
   bigfile = { enabled = true },
   dashboard = { enabled = false },
   gh = { enabled = true },
@@ -23,8 +25,9 @@ require("snacks").setup({
         format = function(item, picker)
           -- Workspace root: render as a full-width header bar with its own icon.
           if not item.parent then
-            local name = vim.fn.fnamemodify(item.file, ":t")
-            name = name == "" and item.file or name
+            local file = item.file or ""
+            local name = vim.fn.fnamemodify(file, ":t")
+            name = name == "" and file or name
             return {
               { col = 0, line_hl_group = "MiniStatuslineFileinfo" },
               { "󱉭 ", "MiniStatuslineFileinfo", virtual = true },
@@ -52,22 +55,36 @@ require("snacks").setup({
             end
           end
 
-          if item.dir then
-            -- Merge existing right_align extmarks (git status, diagnostics) to the left of the chevron
-            -- so every directory chevron stays locked to the rightmost column.
-            local right = {}
-            for i = #ret, 1, -1 do
-              if ret[i].virt_text_pos == "right_align" then
-                for j = #ret[i].virt_text, 1, -1 do
-                  table.insert(right, 1, ret[i].virt_text[j])
-                end
-                table.remove(ret, i)
+          -- Order right-aligned badges consistently: diagnostics -> git status -> dir chevron.
+          local diag_right, git_right = {}, {}
+          for i = #ret, 1, -1 do
+            local vt = ret[i].virt_text
+            if ret[i].virt_text_pos == "right_align" and vt then
+              local hl = vt[1] and vt[1][2] or ""
+              local target = hl:match("^Diagnostic") and diag_right or git_right
+              for j = #vt, 1, -1 do
+                table.insert(target, 1, vt[j])
               end
+              table.remove(ret, i)
+            end
+          end
+
+          local right = {}
+          local function append_right(chunks)
+            if #chunks == 0 then
+              return
             end
             if #right > 0 and right[#right][1]:sub(-1) ~= " " then
               right[#right + 1] = { " " }
             end
-            right[#right + 1] = { item.open and " " or " ", "SnacksPickerTree" }
+            vim.list_extend(right, chunks)
+          end
+          append_right(diag_right)
+          append_right(git_right)
+          if item.dir then
+            append_right({ { item.open and " " or " ", "SnacksPickerTree" } })
+          end
+          if #right > 0 then
             ret[#ret + 1] = {
               col = 0,
               virt_text = right,
