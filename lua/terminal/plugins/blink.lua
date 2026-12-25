@@ -30,6 +30,7 @@ function M.setup()
     sources.per_filetype[ft] = { "dap" }
   end
 
+  ---@diagnostic disable-next-line: param-type-mismatch
   require("blink.cmp").setup({
     enabled = function()
       if vim.bo.buftype == "prompt" then
@@ -54,8 +55,8 @@ function M.setup()
         "select_next",
         function(cmp)
           local line, col = unpack(vim.api.nvim_win_get_cursor(0))
-          local has_words_before = col ~= 0
-            and vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1]:sub(col, col):match("%s") == nil
+          local cur_line = vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1] or ""
+          local has_words_before = col ~= 0 and cur_line:sub(col, col):match("%s") == nil
           if has_words_before or vim.api.nvim_get_mode().mode == "c" then
             return cmp.show()
           end
@@ -95,7 +96,7 @@ function M.setup()
                 local icon = ctx.kind_icon
                 if ctx.source_name == "LSP" then
                   local ok, hl_colors = pcall(require, "nvim-highlight-colors")
-                  if ok then
+                  if ok and hl_colors then
                     local color_item = hl_colors.format(ctx.item.documentation, { kind = ctx.kind })
                     if color_item and color_item.abbr ~= "" then
                       icon = color_item.abbr
@@ -108,7 +109,7 @@ function M.setup()
                 local group = ctx.kind_hl
                 if ctx.source_name == "LSP" then
                   local ok, hl_colors = pcall(require, "nvim-highlight-colors")
-                  if ok then
+                  if ok and hl_colors then
                     local color_item = hl_colors.format(ctx.item.documentation, { kind = ctx.kind })
                     if color_item and color_item.abbr_hl_group then
                       group = color_item.abbr_hl_group

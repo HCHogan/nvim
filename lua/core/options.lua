@@ -1,6 +1,6 @@
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
-vim.opt.ignorecase = true
-vim.opt.smartcase = true
-vim.opt.timeoutlen = 300
+vim.o.ignorecase = true
+vim.o.smartcase = true
+vim.o.timeoutlen = 300

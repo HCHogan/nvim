@@ -52,6 +52,7 @@ M.keys = {
     function()
       vim.ui.input({ prompt = "Expression: " }, function(expr)
         if expr then
+          ---@diagnostic disable-next-line: param-type-mismatch
           require("dapui").eval(expr, { enter = true })
         end
       end)
@@ -72,7 +73,7 @@ function M.setup()
   local dap = require("dap")
   local dapui = require("dapui")
 
-  local is_darwin = vim.uv.os_uname().sysname == "Darwin"
+  local is_darwin = (vim.uv.os_uname() or {}).sysname == "Darwin"
 
   local signs = {
     DapBreakpoint = { text = "", texthl = "DiagnosticInfo" },
@@ -132,6 +133,7 @@ function M.setup()
   dap.configurations.c = lldb_configurations
   dap.configurations.cpp = lldb_configurations
 
+  ---@diagnostic disable-next-line: param-type-mismatch
   dapui.setup({
     floating = { border = "rounded" },
   })

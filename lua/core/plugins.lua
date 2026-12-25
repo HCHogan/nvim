@@ -21,6 +21,7 @@ vim.keymap.set("n", "yss", "ys_", { remap = true, desc = "Surround line" })
 -- In terminal/dev profiles, flash and treesitter-textobjects are lazy-loaded by lz.n.
 -- In VS Code profile, lz.n is not installed so set them up eagerly.
 if vim.g.my_profile == "vscode" then
+  ---@diagnostic disable-next-line: undefined-field
   require("flash").setup({})
   require("nvim-treesitter-textobjects").setup({
     select = {

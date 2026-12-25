@@ -33,10 +33,10 @@ if not vim.g.nix_managed then
 
   local ok, lock_entries = pcall(require, "plugins_lock")
   if ok and type(lock_entries) == "table" then
-    local wanted_groups = { core = true }
-    if profile ~= "vscode" then
-      wanted_groups.default = true
-    end
+    local wanted_groups = {
+      core = true,
+      default = profile ~= "vscode",
+    }
 
     local eager_specs = {}
     local lazy_specs = {}

@@ -2,7 +2,8 @@
 -- Base server definitions (cmd, filetypes, root_markers/root_dir) come from
 -- nvim-lspconfig; this file only declares overrides and enables servers whose
 -- executable is found on PATH (devshell > home profile > system).
-local local_user = vim.env.USER or (vim.uv.os_get_passwd().username or "postgres")
+local passwd = vim.uv.os_get_passwd()
+local local_user = vim.env.USER or (passwd and passwd.username) or "postgres"
 
 -- Custom end-of-word inline swatch for tailwind LSP document_color so it aligns
 -- with nvim-highlight-colors's `virtual_symbol_position = "eow"`.
@@ -71,6 +72,10 @@ local external_servers = {
     config = {
       settings = {
         emmylua = {
+          diagnostics = {
+            -- Most Neovim plugin setup() annotations follow LuaLS partial-table conventions.
+            disable = { "missing-fields" },
+          },
           workspace = {
             -- Its specs stub _G.vim, which hides the real vim.fn.
             ignoreGlobs = { "**/*nvim-highlight-colors*/**/*_spec.lua" },
@@ -224,7 +229,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end, "Hover diagnostic")
     -- Normal mode only so 'g' never intercepts snippet placeholders.
     map("n", "gh", function()
-      vim.lsp.buf.typehierarchy()
+      vim.lsp.buf.typehierarchy("supertypes")
     end, "Type hierarchy")
     map("", "<leader>lH", function()
       local enabled = vim.lsp.inlay_hint.is_enabled({ bufnr = buf })

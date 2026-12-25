@@ -1,5 +1,5 @@
 -- Rust (rustaceanvim) & Haskell (haskell-tools) lightweight globals and FileType hooks.
-local is_darwin = vim.uv.os_uname().sysname == "Darwin"
+local is_darwin = (vim.uv.os_uname() or {}).sysname == "Darwin"
 local codelldb_cmd = vim.env.NVIM_CODELLDB_PATH or (vim.fn.executable("codelldb") == 1 and "codelldb" or nil)
 
 local rust_dap

@@ -38,7 +38,7 @@ local function ensure_installed(ft)
   end
 
   local ok_ts, ts = pcall(require, "nvim-treesitter")
-  if not ok_ts then
+  if not ok_ts or not ts then
     return
   end
   if not vim.list_contains(ts.get_available(), lang) or vim.list_contains(ts.get_installed(), lang) then

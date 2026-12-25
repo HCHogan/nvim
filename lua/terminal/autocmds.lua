@@ -3,6 +3,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   group = vim.api.nvim_create_augroup("highlight-yank", { clear = true }),
   desc = "Highlight when yanking (copying) text",
   callback = function()
+    ---@diagnostic disable-next-line: deprecated
     (vim.hl.hl_op or vim.hl.on_yank)()
   end,
 })
@@ -46,7 +47,7 @@ vim.api.nvim_create_autocmd("TermResponse", {
       return
     end
     local function channel(hex)
-      return tonumber(hex, 16) / (16 ^ #hex - 1)
+      return (tonumber(hex, 16) or 0) / (16 ^ #hex - 1)
     end
     local luminance = 0.299 * channel(r) + 0.587 * channel(g) + 0.114 * channel(b)
     local background = luminance < 0.5 and "dark" or "light"

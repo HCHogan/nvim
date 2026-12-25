@@ -17,28 +17,28 @@ vim.g.clipboard = {
   },
 }
 
-vim.opt.number = true
-vim.opt.mouse = "a"
-vim.opt.showmode = false
-vim.opt.breakindent = true
-vim.opt.undofile = true
-vim.opt.signcolumn = "yes:1"
-vim.opt.updatetime = 250
-vim.opt.splitright = true
-vim.opt.splitbelow = true
-vim.opt.inccommand = "split"
-vim.opt.cursorline = true
-vim.opt.scrolloff = 10
-vim.opt.laststatus = 3
-vim.opt.winborder = "rounded"
-vim.opt.foldlevel = 99
-vim.opt.foldlevelstart = 99
-vim.opt.cmdheight = 0
+vim.o.number = true
+vim.o.mouse = "a"
+vim.o.showmode = false
+vim.o.breakindent = true
+vim.o.undofile = true
+vim.o.signcolumn = "yes:1"
+vim.o.updatetime = 250
+vim.o.splitright = true
+vim.o.splitbelow = true
+vim.o.inccommand = "split"
+vim.o.cursorline = true
+vim.o.scrolloff = 10
+vim.o.laststatus = 3
+vim.o.winborder = "rounded"
+vim.o.foldlevel = 99
+vim.o.foldlevelstart = 99
+vim.o.cmdheight = 0
 -- cmdheight = 0 hides the default last line; route showcmd into statusline (%S).
-vim.opt.showcmdloc = "statusline"
+vim.o.showcmdloc = "statusline"
 -- Add "A" (skip swap E325 prompt that breaks snacks picker jumps) and "W" (no "written").
 vim.opt.shortmess:append("AW")
-vim.opt.fillchars = { eob = " " }
+vim.o.fillchars = "eob: "
 
 vim.diagnostic.config({
   virtual_lines = false,

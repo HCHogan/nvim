@@ -124,6 +124,7 @@ local specs = {
     "noice.nvim",
     event = "DeferredUIEnter",
     after = function()
+      ---@diagnostic disable-next-line: param-type-mismatch
       require("noice").setup({
         lsp = {
           signature = { enabled = false },
@@ -149,6 +150,7 @@ local specs = {
     "flash.nvim",
     event = "DeferredUIEnter",
     after = function()
+      ---@diagnostic disable-next-line: undefined-field
       require("flash").setup({})
     end,
   },
@@ -217,6 +219,7 @@ local specs = {
     "which-key.nvim",
     event = "DeferredUIEnter",
     after = function()
+      ---@diagnostic disable-next-line: param-type-mismatch
       require("which-key").setup({
         spec = wk_spec,
       })
@@ -341,6 +344,7 @@ local specs = {
     -- previewer finds package.loaded["render-markdown"] before any .md is opened.
     event = "DeferredUIEnter",
     after = function()
+      ---@diagnostic disable-next-line: undefined-field
       require("render-markdown").setup({})
     end,
   },
@@ -349,6 +353,7 @@ local specs = {
     "todo-comments.nvim",
     event = "DeferredUIEnter",
     after = function()
+      ---@diagnostic disable-next-line: undefined-field
       require("todo-comments").setup({})
     end,
   },
@@ -357,6 +362,7 @@ local specs = {
     "nvim-highlight-colors",
     event = "DeferredUIEnter",
     after = function()
+      ---@diagnostic disable-next-line: undefined-field
       require("nvim-highlight-colors").setup({
         render = "virtual",
         virtual_symbol = "■",
@@ -373,6 +379,7 @@ local specs = {
     "lazydev.nvim",
     ft = "lua",
     after = function()
+      ---@diagnostic disable-next-line: param-type-mismatch
       require("lazydev").setup({
         library = {
           -- By path: under Nix the plugin's directory isn't named snacks.nvim.

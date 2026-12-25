@@ -1,9 +1,11 @@
-require("mini.icons").setup()
+local MiniIcons = require("mini.icons")
+MiniIcons.setup()
 MiniIcons.mock_nvim_web_devicons()
 
 require("mini.pairs").setup()
 
-require("mini.tabline").setup({
+local MiniTabline = require("mini.tabline")
+MiniTabline.setup({
   -- jdt:// buffer names are full URIs where :t stops on query params; take the path segment before ?.
   format = function(buf_id, label)
     local name = vim.api.nvim_buf_get_name(buf_id)
@@ -12,7 +14,8 @@ require("mini.tabline").setup({
   end,
 })
 
-require("mini.statusline").setup({
+local MiniStatusline = require("mini.statusline")
+MiniStatusline.setup({
   use_icons = true,
   content = {
     active = function()

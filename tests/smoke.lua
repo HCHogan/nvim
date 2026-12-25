@@ -19,9 +19,7 @@ vim.notify = function(msg, level, opts)
   if level == vim.log.levels.ERROR then
     fail("vim.notify(ERROR): " .. tostring(msg))
   end
-  if orig_notify then
-    return orig_notify(msg, level, opts)
-  end
+  return orig_notify(msg, level, opts)
 end
 
 local ok_all, err_all = xpcall(function()
@@ -89,7 +87,7 @@ local ok_all, err_all = xpcall(function()
   vim.wait(300, function()
     return package.loaded["todo-comments.config"] and require("todo-comments.config").loaded == true
   end)
-  check(type(snacks.picker.todo_comments) == "function", "snacks.picker.todo_comments missing")
+  check(snacks.picker.sources.todo_comments ~= nil, "snacks.picker.sources.todo_comments missing")
 
   local ss_cfg = require("smart-splits.config")
   check(vim.list_contains(ss_cfg.ignored_filetypes, "snacks_picker_list"), "smart-splits missing snacks_picker_list")
