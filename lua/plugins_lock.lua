@@ -34,6 +34,14 @@ return {
     vscode_eager = false,
   },
   {
+    name = "dropbar.nvim",
+    src = "https://github.com/Bekaboo/dropbar.nvim",
+    version = "v14.3.0",
+    group = "default",
+    lazy = true,
+    vscode_eager = false,
+  },
+  {
     name = "evergarden-nvim",
     src = "https://codeberg.org/evergarden/nvim",
     version = "574fddc3b4c8c42956b4f16d97d41e57db033a65",

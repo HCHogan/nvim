@@ -146,6 +146,11 @@ in {
     (entry vp.which-key-nvim {optional = true;})
     (entry vp.gitsigns-nvim {optional = true;})
     (entry vp.conform-nvim {optional = true;})
+    (entry vp.dropbar-nvim {optional = true;})
+    (entry vp.telescope-fzf-native-nvim {
+      optional = true;
+      skipNonNix = true;
+    })
     (entry vp.render-markdown-nvim {optional = true;})
     (entry vp.todo-comments-nvim {optional = true;})
     (entry vp.nvim-highlight-colors {optional = true;})

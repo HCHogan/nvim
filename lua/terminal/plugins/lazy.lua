@@ -30,6 +30,7 @@ local wk_spec = {
   wk_entry("<leader>w", "󰆓", "green"),
   wk_entry("<leader>g", "󰊢", "orange"),
   wk_entry("<leader>e", "󰙅", "blue"),
+  wk_entry("<leader>;", "󰇘", "purple"),
   wk_entry("<leader>ui", "󰉶", "cyan"),
   wk_entry("gd", "󰓾", "green"),
   wk_entry("gD", "󰩷", "green"),
@@ -335,6 +336,42 @@ local specs = {
           },
         },
       })
+    end,
+  },
+
+  {
+    "dropbar.nvim",
+    event = "DeferredUIEnter",
+    before = function()
+      if vim.g.nix_managed then
+        pcall(vim.cmd.packadd, "telescope-fzf-native.nvim")
+      end
+    end,
+    keys = {
+      {
+        "<leader>;",
+        function()
+          require("dropbar.api").pick()
+        end,
+        desc = "Pick symbols in winbar",
+      },
+      {
+        "[;",
+        function()
+          require("dropbar.api").goto_context_start()
+        end,
+        desc = "Go to start of current context",
+      },
+      {
+        "];",
+        function()
+          require("dropbar.api").select_next_context()
+        end,
+        desc = "Select next context",
+      },
+    },
+    after = function()
+      require("dropbar").setup()
     end,
   },
 
