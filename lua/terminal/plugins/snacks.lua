@@ -53,9 +53,24 @@ require("snacks").setup({
           end
 
           if item.dir then
+            -- Merge existing right_align extmarks (git status, diagnostics) to the left of the chevron
+            -- so every directory chevron stays locked to the rightmost column.
+            local right = {}
+            for i = #ret, 1, -1 do
+              if ret[i].virt_text_pos == "right_align" then
+                for j = #ret[i].virt_text, 1, -1 do
+                  table.insert(right, 1, ret[i].virt_text[j])
+                end
+                table.remove(ret, i)
+              end
+            end
+            if #right > 0 and right[#right][1]:sub(-1) ~= " " then
+              right[#right + 1] = { " " }
+            end
+            right[#right + 1] = { item.open and " " or " ", "SnacksPickerTree" }
             ret[#ret + 1] = {
               col = 0,
-              virt_text = { { item.open and " " or " ", "SnacksPickerTree" } },
+              virt_text = right,
               virt_text_pos = "right_align",
               hl_mode = "combine",
             }
