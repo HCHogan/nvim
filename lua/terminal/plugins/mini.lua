@@ -21,7 +21,34 @@ require("mini.statusline").setup({
       local git = MiniStatusline.section_git({ trunc_width = 40 })
       local diagnostics = MiniStatusline.section_diagnostics({ trunc_width = 75 })
 
+      local function git_diff()
+        if MiniStatusline.is_truncated(75) then
+          return ""
+        end
+        local summary = vim.b.gitsigns_status
+        if not summary or summary == "" then
+          return ""
+        end
+        return " " .. summary
+      end
+
+      local function search()
+        local count = MiniStatusline.section_searchcount({ trunc_width = 75 })
+        return count ~= "" and (" " .. count) or ""
+      end
+
+      local function dap_status()
+        if not package.loaded.dap or MiniStatusline.is_truncated(75) then
+          return ""
+        end
+        local status = require("dap").status()
+        return status ~= "" and (" " .. status) or ""
+      end
+
       local function lsp_client()
+        if MiniStatusline.is_truncated(100) then
+          return ""
+        end
         local buf_clients = vim.lsp.get_clients({ bufnr = 0 })
         if #buf_clients == 0 then
           return ""
@@ -61,13 +88,14 @@ require("mini.statusline").setup({
 
       return MiniStatusline.combine_groups({
         { hl = mode_hl, strings = { mode } },
-        { hl = "MiniStatuslineDevinfo", strings = { git } },
+        { hl = "MiniStatuslineDevinfo", strings = { git, git_diff() } },
         "%<",
         { hl = "MiniStatuslineFilename", strings = { "%=" } },
         { hl = "MiniStatuslineFilename", strings = { diagnostics } },
         "%=",
         -- %S is never an empty string, so in Fileinfo it would leave a blank gray block.
         { hl = "MiniStatuslineFilename", strings = { "%S" } },
+        { hl = "MiniStatuslineDevinfo", strings = { search(), dap_status() } },
         { hl = "MiniStatuslineFileinfo", strings = { file_format(), lsp_client() } },
         { hl = mode_hl, strings = { macro() } },
         "%#" .. mode_hl .. "# ",
