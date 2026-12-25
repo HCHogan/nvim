@@ -20,6 +20,15 @@ check:
     alejandra --check flake.nix nix/
     deadnix --fail flake.nix nix/
 
+# Run headless smoke tests on Nix-wrapped default and vscode variants
+test:
+    nix run . -- --headless -c 'luafile tests/smoke.lua'
+    nix run .#vscode -- --headless -c 'luafile tests/smoke.lua'
+
+# Run headless smoke tests on the standalone non-Nix (vim.pack) path
+test-non-nix:
+    bash tests/non-nix.sh
+
 # Format Nix and Lua files
 fmt:
     alejandra flake.nix nix/

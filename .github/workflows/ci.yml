@@ -1,0 +1,70 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - name: nix flake check, alejandra, deadnix
+        run: nix develop -c just check
+
+  test-nix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Nix (Linux)
+        if: runner.os == 'Linux'
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - name: Install Nix (macOS)
+        if: runner.os == 'macOS'
+        uses: DeterminateSystems/nix-installer-action@main
+        with:
+          extra-conf: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - name: Build & smoke-test default and vscode variants
+        run: |
+          nix build .#default .#vscode --no-link
+          nix run . -- --headless -c 'luafile tests/smoke.lua'
+          nix run .#vscode -- --headless -c 'luafile tests/smoke.lua'
+
+  test-non-nix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - name: Cache vim.pack plugins
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/non-nix-test-data
+          key: vim-pack-${{ runner.os }}-${{ hashFiles('lua/plugins_lock.lua') }}
+          restore-keys: |
+            vim-pack-${{ runner.os }}-
+      - name: Smoke-test standalone non-Nix (vim.pack) path
+        run: |
+          mkdir -p ~/.cache/non-nix-test-data
+          NON_NIX_DATA_DIR="$HOME/.cache/non-nix-test-data" bash tests/non-nix.sh

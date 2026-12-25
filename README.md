@@ -17,6 +17,8 @@ just dev        # run nvim-dev against the repo root directly (instant Lua edits
 just lock       # regenerate lua/plugins_lock.lua from nix/plugins.nix
 just build-all  # build default and vscode variants
 just check      # nix flake check + alejandra + deadnix
+just test       # headless smoke tests on Nix default and vscode variants
+just test-non-nix # end-to-end smoke test of the standalone vim.pack path
 just up         # flake update + regenerate plugins_lock.lua
 ```
 
