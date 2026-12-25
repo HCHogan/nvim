@@ -2,6 +2,50 @@ local M = {}
 
 function M.setup()
   local dap_filetypes = { "dap-repl", "dapui_watches", "dapui_hover" }
+  local mini_icons = require("mini.icons")
+  local color_kind = require("blink.cmp.types").CompletionItemKind.Color
+
+  local function resolve_kind_icon(ctx)
+    local icon, hl = ctx.kind_icon, ctx.kind_hl
+    local src = ctx.source_name
+
+    if src == "Path" then
+      local p_icon, p_hl = mini_icons.get(ctx.kind == "Folder" and "directory" or "file", ctx.label or "")
+      if p_icon then
+        icon, hl = p_icon, p_hl
+      end
+    elseif src == "Snippets" then
+      local s_icon, s_hl = mini_icons.get("lsp", "snippet")
+      if s_icon then
+        icon, hl = s_icon, s_hl
+      end
+    else
+      local is_hex_color = hl and hl:match("^HexColor") ~= nil
+      local l_icon, l_hl = mini_icons.get("lsp", ctx.kind or "")
+      if l_icon then
+        icon = l_icon
+        if not is_hex_color and l_hl then
+          hl = l_hl
+        end
+      end
+      if src == "LSP" and ctx.item and ctx.item.kind == color_kind then
+        local ok, hl_colors = pcall(require, "nvim-highlight-colors")
+        if ok and hl_colors then
+          local color_item = hl_colors.format(ctx.item.documentation, { kind = ctx.kind })
+          if color_item then
+            if color_item.abbr and color_item.abbr ~= "" then
+              icon = color_item.abbr
+            end
+            if color_item.abbr_hl_group then
+              hl = color_item.abbr_hl_group
+            end
+          end
+        end
+      end
+    end
+
+    return icon, hl
+  end
 
   local sources = {
     default = { "lsp", "path", "snippets", "buffer" },
@@ -93,29 +137,11 @@ function M.setup()
           components = {
             kind_icon = {
               text = function(ctx)
-                local icon = ctx.kind_icon
-                if ctx.source_name == "LSP" then
-                  local ok, hl_colors = pcall(require, "nvim-highlight-colors")
-                  if ok and hl_colors then
-                    local color_item = hl_colors.format(ctx.item.documentation, { kind = ctx.kind })
-                    if color_item and color_item.abbr ~= "" then
-                      icon = color_item.abbr
-                    end
-                  end
-                end
+                local icon = resolve_kind_icon(ctx)
                 return icon .. ctx.icon_gap
               end,
               highlight = function(ctx)
-                local group = ctx.kind_hl
-                if ctx.source_name == "LSP" then
-                  local ok, hl_colors = pcall(require, "nvim-highlight-colors")
-                  if ok and hl_colors then
-                    local color_item = hl_colors.format(ctx.item.documentation, { kind = ctx.kind })
-                    if color_item and color_item.abbr_hl_group then
-                      group = color_item.abbr_hl_group
-                    end
-                  end
-                end
+                local _, group = resolve_kind_icon(ctx)
                 return { { group = group, priority = 20000 } }
               end,
             },
