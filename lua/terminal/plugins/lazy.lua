@@ -17,11 +17,13 @@ end
 
 local wk_spec = {
   wk_group("<leader>f", "Find", "󰍉", "green"),
+  wk_group("<leader>fg", "GitHub", "󰊤", "purple"),
   wk_group("<leader>l", "LSP", "󰅩", "orange"),
   wk_group("<leader>h", "Git hunks", "󰘬", "orange"),
   wk_group("<leader>t", "Toggle", "󰔡", "yellow"),
   wk_group("<leader>u", "UI", "󰍹", "cyan"),
   wk_entry("<leader>c", "󰧧", "red"),
+  wk_entry("<leader>C", "󰧧", "red"),
   wk_entry("<leader>/", "󰆂", "yellow", { mode = { "n", "x" } }),
   wk_entry("<leader>q", "󰖭", "red"),
   wk_entry("<leader>Q", "󰩈", "red"),
@@ -206,7 +208,7 @@ local specs = {
     },
     after = function()
       require("smart-splits").setup({
-        ignored_filetypes = { "SnacksExplorer" },
+        ignored_filetypes = { "snacks_picker_list", "snacks_picker_input" },
       })
     end,
   },
@@ -333,21 +335,6 @@ local specs = {
   },
 
   {
-    "diffview.nvim",
-    cmd = {
-      "DiffviewOpen",
-      "DiffviewClose",
-      "DiffviewToggleFiles",
-      "DiffviewFocusFiles",
-      "DiffviewRefresh",
-      "DiffviewFileHistory",
-    },
-    after = function()
-      require("diffview").setup({})
-    end,
-  },
-
-  {
     "render-markdown.nvim",
     -- Load on DeferredUIEnter (not just ft=markdown) so snacks.picker's markdown
     -- previewer finds package.loaded["render-markdown"] before any .md is opened.
@@ -387,8 +374,11 @@ local specs = {
     after = function()
       require("lazydev").setup({
         library = {
-          { path = "${3rd}/luv/library", words = { "vim%.uv" } },
-          { path = "snacks.nvim", words = { "Snacks" } },
+          -- By path: under Nix the plugin's directory isn't named snacks.nvim.
+          {
+            path = vim.fs.dirname(vim.fs.dirname(vim.api.nvim_get_runtime_file("lua/snacks/init.lua", false)[1])),
+            words = { "Snacks" },
+          },
         },
       })
     end,
@@ -454,14 +444,21 @@ if vim.g.nix_managed then
       "CodeSnapSave",
       "CodeSnapASCII",
       "CodeSnapHighlight",
-      "CodeSnapSaveHighlight",
+      "CodeSnapHighlightSave",
     },
     after = function()
       require("codesnap").setup({
-        has_breadcrumbs = false,
-        has_line_number = true,
-        mac_window_bar = true,
-        save_path = "~/Downloads/",
+        show_line_number = true,
+        snapshot_config = {
+          window = {
+            mac_window_bar = true,
+          },
+          code_config = {
+            breadcrumbs = {
+              enable = false,
+            },
+          },
+        },
       })
     end,
   })

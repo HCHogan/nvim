@@ -1,9 +1,12 @@
 require("snacks").setup({
+  bigfile = { enabled = true },
   dashboard = { enabled = false },
+  gh = { enabled = true },
   image = { enabled = true },
   input = { enabled = true },
   notifier = { enabled = true },
   lazygit = { enabled = true },
+  quickfile = { enabled = true },
   words = { enabled = true },
   indent = {
     enabled = true,

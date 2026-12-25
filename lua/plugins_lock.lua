@@ -34,14 +34,6 @@ return {
     vscode_eager = false,
   },
   {
-    name = "diffview.nvim",
-    src = "https://github.com/sindrets/diffview.nvim",
-    version = "4516612fe98ff56ae0415a259ff6361a89419b0a",
-    group = "default",
-    lazy = true,
-    vscode_eager = false,
-  },
-  {
     name = "evergarden-nvim",
     src = "https://codeberg.org/evergarden/nvim",
     version = "574fddc3b4c8c42956b4f16d97d41e57db033a65",
@@ -84,7 +76,7 @@ return {
   {
     name = "lazydev.nvim",
     src = "https://github.com/folke/lazydev.nvim",
-    version = "ff2cbcba459b637ec3fd165a2be59b7bbaeedf0d",
+    version = "v1.11.0",
     group = "default",
     lazy = true,
     vscode_eager = false,

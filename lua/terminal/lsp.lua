@@ -66,23 +66,26 @@ local external_servers = {
 
   elmls = {},
 
+  -- Its libraries and LuaJIT runtime come from lazydev.nvim.
+  emmylua_ls = {
+    config = {
+      settings = {
+        emmylua = {
+          workspace = {
+            -- Its specs stub _G.vim, which hides the real vim.fn.
+            ignoreGlobs = { "**/*nvim-highlight-colors*/**/*_spec.lua" },
+          },
+        },
+      },
+    },
+  },
+
   html = {
     exe = "vscode-html-language-server",
   },
 
   jsonls = {
     exe = "vscode-json-language-server",
-  },
-
-  lua_ls = {
-    config = {
-      settings = {
-        Lua = {
-          runtime = { version = "LuaJIT" },
-          workspace = { checkThirdParty = false },
-        },
-      },
-    },
   },
 
   neocmake = {},
@@ -115,6 +118,21 @@ local external_servers = {
   tailwindcss = {
     exe = "tailwindcss-language-server",
     config = {
+      -- Upstream's list without its .git fallback, which starts the server in
+      -- every repo. Drop this once nvim-lspconfig is past v2.14.0 (#4618).
+      root_dir = function(bufnr, on_dir)
+        local util = require("lspconfig.util")
+        local fname = vim.api.nvim_buf_get_name(bufnr)
+        local markers = {}
+        for _, name in ipairs({ "tailwind", "postcss" }) do
+          for _, ext in ipairs({ "js", "cjs", "mjs", "ts" }) do
+            table.insert(markers, name .. ".config." .. ext)
+          end
+        end
+        markers = util.insert_package_json(markers, "tailwindcss", fname)
+        markers = util.root_markers_with_field(markers, { "mix.lock", "Gemfile.lock" }, "tailwind", fname)
+        on_dir(vim.fs.dirname(vim.fs.find(markers, { path = fname, upward = true })[1]))
+      end,
       settings = {
         tailwindCSS = {
           classFunctions = { "cn", "clsx", "cva", "tw", "twMerge" },
@@ -123,9 +141,9 @@ local external_servers = {
     },
   },
 
-  taplo = {},
-
   tinymist = {},
+
+  tombi = {},
 
   ty = {},
 

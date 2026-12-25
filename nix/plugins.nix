@@ -13,6 +13,18 @@
     meta.homepage = "https://github.com/jeffrom/nvim-osc7577";
   };
 
+  # 1.11.0 is the first to configure emmylua_ls; nixpkgs has an older commit.
+  # Go back to vp.lazydev-nvim once it has caught up.
+  lazydev-nvim = vp.lazydev-nvim.overrideAttrs {
+    version = "1.11.0";
+    src = pkgs.fetchFromGitHub {
+      owner = "folke";
+      repo = "lazydev.nvim";
+      tag = "v1.11.0";
+      hash = "sha256-QjcIQxkAOotMKaTS2fOG8P5V+XPYaFx/uG5bER79CTI=";
+    };
+  };
+
   grammarNames = [
     # Neovim core & UI plugins (noice / render-markdown)
     "c"
@@ -134,11 +146,10 @@ in {
     (entry vp.which-key-nvim {optional = true;})
     (entry vp.gitsigns-nvim {optional = true;})
     (entry vp.conform-nvim {optional = true;})
-    (entry vp.diffview-nvim {optional = true;})
     (entry vp.render-markdown-nvim {optional = true;})
     (entry vp.todo-comments-nvim {optional = true;})
     (entry vp.nvim-highlight-colors {optional = true;})
-    (entry vp.lazydev-nvim {optional = true;})
+    (entry lazydev-nvim {optional = true;})
     (entry vp.lean-nvim {optional = true;})
     (entry vp.codesnap-nvim {
       optional = true;
