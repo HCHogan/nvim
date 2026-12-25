@@ -1,0 +1,167 @@
+# 每天定时更新 flake.lock(nixpkgs)并同步生成 lua/plugins_lock.lua,检查通过后
+# 直接提交进 main,不开 PR。坏了直接回滚对应提交即可。
+#
+#   update   nix flake update + nix run .#gen-lock;nixpkgs 没变就到此为止
+#   check    在 x86_64-linux 和 aarch64-darwin 上跑 nix flake check、实际构建
+#            default / vscode 两个变体,并用 headless nvim 做一次启动冒烟检查
+#   commit   rebase 到最新 main 再推;冲突就放弃,等下一轮。提交信息自动列出
+#            plugins_lock.lua 里版本有变动的插件
+name: update nixpkgs
+
+on:
+  schedule:
+    # 17:23 UTC = 04:23 AEDT (UTC+11) / 01:23 CST (UTC+8)
+    - cron: "23 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-nixpkgs
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.bump.outputs.changed }}
+      old: ${{ steps.bump.outputs.old }}
+      new: ${{ steps.bump.outputs.new }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - id: bump
+        run: |
+          rev() { jq -r '.nodes[.nodes.root.inputs.nixpkgs].locked.rev' flake.lock; }
+          old=$(rev)
+          nix flake update
+          new=$(rev)
+          echo "old=$old" >> "$GITHUB_OUTPUT"
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+          if [ "$old" = "$new" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "nixpkgs 已是最新($old)"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "nixpkgs $old -> $new"
+          fi
+      - name: 更新 lua/plugins_lock.lua
+        if: steps.bump.outputs.changed == 'true'
+        run: nix run .#gen-lock
+      - name: 生成提交信息
+        if: steps.bump.outputs.changed == 'true'
+        env:
+          OLD: ${{ steps.bump.outputs.old }}
+          NEW: ${{ steps.bump.outputs.new }}
+        run: |
+          python3 - <<'PY' > commit-message.txt
+          import os, re, subprocess
+
+          def parse(text):
+              return dict(re.findall(
+                  r'name\s*=\s*"([^"]+)",\s*src\s*=\s*"[^"]+",\s*version\s*=\s*"([^"]+)"',
+                  text,
+              ))
+
+          def fmt_ver(v):
+              return v[:7] if re.fullmatch(r"[0-9a-f]{40}", v) else v
+
+          old_text = subprocess.check_output(["git", "show", "HEAD:lua/plugins_lock.lua"], text=True)
+          with open("lua/plugins_lock.lua") as f:
+              new_text = f.read()
+
+          old_map, new_map = parse(old_text), parse(new_text)
+          lines = [
+              "flake: update nixpkgs",
+              "",
+              f"NixOS/nixpkgs {os.environ['OLD'][:7]} -> {os.environ['NEW'][:7]}",
+          ]
+          changes = []
+          for name in sorted(set(old_map) | set(new_map)):
+              ov, nv = old_map.get(name), new_map.get(name)
+              if ov is None:
+                  changes.append(f"- {name}: added ({fmt_ver(nv)})")
+              elif nv is None:
+                  changes.append(f"- {name}: removed ({fmt_ver(ov)})")
+              elif ov != nv:
+                  changes.append(f"- {name}: {fmt_ver(ov)} -> {fmt_ver(nv)}")
+
+          if changes:
+              lines.append("")
+              lines.extend(changes)
+
+          print("\n".join(lines))
+          PY
+          cat commit-message.txt
+      - if: steps.bump.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: flake-update
+          path: |
+            flake.lock
+            lua/plugins_lock.lua
+            commit-message.txt
+
+  check:
+    needs: update
+    if: needs.update.outputs.changed == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: flake-update
+      - name: Install Nix (Linux)
+        if: runner.os == 'Linux'
+        uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      # macOS runner 自带 _nixbld 用户,经典安装器会 eDSRecordAlreadyExists 退出。
+      - name: Install Nix (macOS)
+        if: runner.os == 'macOS'
+        uses: DeterminateSystems/nix-installer-action@main
+        with:
+          extra-conf: |
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - name: nix flake check
+        run: nix flake check
+      - name: Build default & vscode variants
+        run: nix build .#default .#vscode --no-link
+      - name: Smoke test headless startup
+        run: |
+          nix run . -- --headless -c 'lua assert(require("snacks") ~= nil)' -c 'qa!'
+          nix run .#vscode -- --headless -c 'qa!'
+
+  commit:
+    needs: [update, check]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: flake-update
+      - name: 提交并推到 main
+        run: |
+          if git diff --quiet -- flake.lock lua/plugins_lock.lua; then
+            echo "无文件变动,跳过提交"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -F commit-message.txt -- flake.lock lua/plugins_lock.lua
+          for _ in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          echo "::error::推不上去(多半是别人同时改了 flake.lock),等下一轮"
+          exit 1
