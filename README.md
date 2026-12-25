@@ -29,7 +29,7 @@ git clone https://github.com/HCHogan/nvim ~/.config/nvim
 nvim  # auto-installs pinned plugins via vim.pack
 ```
 
-To sync plugins after `git pull`:
+To sync plugins after `git pull` (Neovim 0.13+; on 0.12 run `:lua vim.pack.update()`):
 
 ```vim
 :packupdate

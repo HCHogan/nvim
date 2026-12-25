@@ -80,7 +80,8 @@ vim.api.nvim_create_autocmd("FileType", {
   pattern = "haskell",
   callback = function(args)
     local ht = require("haskell-tools")
-    local opts = { silent = true, buf = args.buf }
+    local buf_key = vim.fn.has("nvim-0.13") == 1 and "buf" or "buffer"
+    local opts = { silent = true, [buf_key] = args.buf }
     vim.keymap.set("n", "<leader>ll", vim.lsp.codelens.run, vim.tbl_extend("force", opts, { desc = "Run code lens" }))
     vim.keymap.set(
       "n",

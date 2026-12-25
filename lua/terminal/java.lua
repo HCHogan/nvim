@@ -66,6 +66,7 @@ function M.setup()
       if not client or client.name ~= "jdtls" then
         return
       end
+      local buf_key = vim.fn.has("nvim-0.13") == 1 and "buf" or "buffer"
       vim.keymap.set("n", "K", function()
         local params = vim.lsp.util.make_position_params(0, client.offset_encoding)
         client:request("textDocument/hover", params, function(err, result)
@@ -78,7 +79,7 @@ function M.setup()
             focus_id = "textDocument/hover",
           })
         end, args.buf)
-      end, { buf = args.buf, desc = "Hover documentation" })
+      end, { [buf_key] = args.buf, desc = "Hover documentation" })
     end,
   })
 

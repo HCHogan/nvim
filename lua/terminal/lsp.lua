@@ -202,8 +202,9 @@ vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(args)
     local buf = args.buf
     local client = vim.lsp.get_client_by_id(args.data.client_id)
+    local buf_key = vim.fn.has("nvim-0.13") == 1 and "buf" or "buffer"
     local function map(mode, lhs, rhs, desc)
-      vim.keymap.set(mode, lhs, rhs, { buf = buf, silent = true, desc = desc })
+      vim.keymap.set(mode, lhs, rhs, { [buf_key] = buf, silent = true, desc = desc })
     end
 
     map("n", "gd", vim.lsp.buf.definition, "Go to definition")

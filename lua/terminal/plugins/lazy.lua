@@ -239,9 +239,10 @@ local specs = {
         current_line_blame = true,
         on_attach = function(bufnr)
           local gitsigns = require("gitsigns")
+          local buf_key = vim.fn.has("nvim-0.13") == 1 and "buf" or "buffer"
           local function map(mode, lhs, rhs, opts)
             opts = opts or {}
-            opts.buf = bufnr
+            opts[buf_key] = bufnr
             vim.keymap.set(mode, lhs, rhs, opts)
           end
 
