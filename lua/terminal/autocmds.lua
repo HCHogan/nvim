@@ -13,33 +13,6 @@ for _, key in ipairs({ "grn", "gra", "grr", "gri", "grt", "grx" }) do
   pcall(vim.keymap.del, "n", key)
 end
 
--- Keep statusline segments on Normal bg so Rex's terminalPaddingColor=extend
--- never stretches a colored statusline block into the bottom padding.
-vim.api.nvim_create_autocmd("ColorScheme", {
-  group = vim.api.nvim_create_augroup("flat-statusline", { clear = true }),
-  callback = function()
-    local function get(name)
-      return vim.api.nvim_get_hl(0, { name = name, link = false })
-    end
-    local bg = get("Normal").bg
-    for _, name in ipairs({
-      "StatusLine",
-      "StatusLineNC",
-      "MiniStatuslineDevinfo",
-      "MiniStatuslineFilename",
-      "MiniStatuslineFileinfo",
-      "MiniStatuslineInactive",
-    }) do
-      vim.api.nvim_set_hl(0, name, { fg = get(name).fg, bg = bg })
-    end
-    for _, mode in ipairs({ "Normal", "Insert", "Visual", "Replace", "Command", "Other" }) do
-      local name = "MiniStatuslineMode" .. mode
-      local hl = get(name)
-      vim.api.nvim_set_hl(0, name, { fg = hl.bg ~= bg and hl.bg or hl.fg, bg = bg, bold = true })
-    end
-  end,
-})
-
 -- Follow terminal light/dark switches (DEC 2031 -> OSC 11) and select the
 -- matching evergarden variant right before each colorscheme reload.
 vim.api.nvim_create_autocmd("ColorSchemePre", {

@@ -60,17 +60,17 @@ require("mini.statusline").setup({
       end
 
       return MiniStatusline.combine_groups({
-        -- Endcaps use █ colored via fg so Normal bg stays intact (avoids Rex padding bleed).
-        "%#" .. mode_hl .. "#█",
         { hl = mode_hl, strings = { mode } },
         { hl = "MiniStatuslineDevinfo", strings = { git } },
         "%<",
         { hl = "MiniStatuslineFilename", strings = { "%=" } },
         { hl = "MiniStatuslineFilename", strings = { diagnostics } },
         "%=",
-        { hl = "MiniStatuslineFileinfo", strings = { "%S", file_format(), lsp_client() } },
+        -- %S is never an empty string, so in Fileinfo it would leave a blank gray block.
+        { hl = "MiniStatuslineFilename", strings = { "%S" } },
+        { hl = "MiniStatuslineFileinfo", strings = { file_format(), lsp_client() } },
         { hl = mode_hl, strings = { macro() } },
-        "%#" .. mode_hl .. "#█",
+        "%#" .. mode_hl .. "# ",
       })
     end,
   },
