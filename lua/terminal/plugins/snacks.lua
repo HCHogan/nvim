@@ -4,7 +4,35 @@ Snacks.setup({
   bigfile = { enabled = true },
   dashboard = { enabled = false },
   gh = { enabled = true },
-  image = { enabled = true },
+  image = {
+    enabled = true,
+    doc = {
+      max_width = 120,
+    },
+    math = {
+      latex = {
+        font_size = "normalsize",
+        tpl = [[
+          \documentclass[varwidth=100cm,border=2pt,12pt]{standalone}
+          \usepackage{${packages}}
+          \usepackage{iftex}
+          \ifXeTeX
+            \usepackage{newcomputermodern}
+            \usepackage{xeCJK}
+            \setCJKmainfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+          \else
+            \usepackage[T1]{fontenc}
+            \usepackage{mlmodern}
+          \fi
+          \begin{document}
+          ${header}
+          { \${font_size} \selectfont
+            \color[HTML]{${color}}
+          ${content}}
+          \end{document}]],
+      },
+    },
+  },
   input = { enabled = true },
   notifier = { enabled = true },
   lazygit = { enabled = true },
@@ -109,4 +137,85 @@ Snacks.setup({
     enabled = true,
     replace_netrw = true,
   },
+})
+
+-- Skip inline math inside Markdown pipe tables so render-markdown.nvim keeps
+-- column borders aligned (snacks.image conceals math asynchronously).
+-- Automatically show a hover float when the cursor moves onto table math.
+local image_doc = Snacks.image.doc
+
+---@param buf integer
+---@param row integer 0-indexed
+---@param col integer 0-indexed
+---@return boolean
+local function in_pipe_table(buf, row, col)
+  local ok, node = pcall(vim.treesitter.get_node, {
+    bufnr = buf,
+    pos = { row, col },
+    lang = "markdown",
+  })
+  if ok and node then
+    local cur = node ---@type TSNode?
+    while cur do
+      if cur:type() == "pipe_table" then
+        return true
+      end
+      cur = cur:parent()
+    end
+  end
+  return false
+end
+
+local orig_find_visible = image_doc.find_visible
+image_doc.find_visible = function(buf, cb)
+  ---@cast buf integer
+  return orig_find_visible(buf, function(imgs)
+    if vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].filetype == "markdown" then
+      imgs = vim.tbl_filter(function(img)
+        if img.type ~= "math" or not img.pos then
+          return true
+        end
+        return not in_pipe_table(buf, math.floor(img.pos[1]) - 1, math.floor(img.pos[2]))
+      end, imgs)
+    end
+    return cb(imgs)
+  end)
+end
+
+-- Fix upstream off-by-one: doc.find passes 1-indexed {from, to} to 0-indexed
+-- parser:parse, so from = cursor[1] skips the cursor line when unparsed; also
+-- check cursor[1] == range[1] for single-line matches.
+image_doc.at_cursor = function(cb)
+  local cursor = vim.api.nvim_win_get_cursor(0)
+  local buf = vim.api.nvim_get_current_buf()
+  image_doc.find(buf, function(imgs)
+    for _, img in ipairs(imgs) do
+      local range = img.range
+      if range then
+        if
+          (range[1] == range[3] and cursor[1] == range[1] and cursor[2] >= range[2] and cursor[2] <= range[4])
+          or (range[1] ~= range[3] and cursor[1] >= range[1] and cursor[1] <= range[3])
+        then
+          return cb(img.src, img.pos)
+        end
+      end
+    end
+    cb()
+  end, { from = math.max(cursor[1] - 1, 1), to = cursor[1] + 1 })
+end
+
+vim.api.nvim_create_autocmd("CursorMoved", {
+  group = vim.api.nvim_create_augroup("snacks-image-table-hover", { clear = true }),
+  callback = function(ev)
+    if vim.bo[ev.buf].filetype ~= "markdown" or vim.fn.mode() ~= "n" then
+      return
+    end
+    if not Snacks.image.supports_terminal() then
+      return
+    end
+    local cursor = vim.api.nvim_win_get_cursor(0)
+    if in_pipe_table(ev.buf, cursor[1] - 1, cursor[2]) then
+      image_doc.hover()
+    end
+  end,
 })

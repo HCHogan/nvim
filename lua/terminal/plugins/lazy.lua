@@ -382,7 +382,10 @@ local specs = {
     event = "DeferredUIEnter",
     after = function()
       ---@diagnostic disable-next-line: undefined-field
-      require("render-markdown").setup({})
+      require("render-markdown").setup({
+        -- snacks.image renders LaTeX math; disabling here avoids missing-tool warnings.
+        latex = { enabled = false },
+      })
     end,
   },
 
