@@ -71,6 +71,7 @@
     "javascript"
     "latex"
     "make"
+    "mermaid"
     "ocaml"
     "python"
     "rust"
@@ -80,10 +81,24 @@
     "tsx"
     "typescript"
     "typst"
+    "zig"
   ];
 
+  # nixpkgs ships tree-sitter-lean without queries; pair it with lean.nvim's queries
+  # so ```lean blocks highlight in Markdown even before lean.nvim lazy-loads.
+  leanGrammar =
+    pkgs.runCommand "tree-sitter-lean" {
+      passthru = {
+        inherit (pkgs.tree-sitter-grammars.tree-sitter-lean) language version;
+      };
+    } ''
+      mkdir -p $out
+      ln -s ${pkgs.tree-sitter-grammars.tree-sitter-lean}/parser $out/parser
+      ln -s ${vp.lean-nvim}/queries/lean $out/queries
+    '';
+
   mkTreesitter = names:
-    vp.nvim-treesitter.withPlugins (p: map (n: p.${n}) names);
+    vp.nvim-treesitter.withPlugins (p: (map (n: p.${n}) names) ++ [leanGrammar]);
 
   # Entry shape:
   #   pkg:          vim plugin derivation

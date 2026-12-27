@@ -8,7 +8,7 @@ One Lua tree powers two runtimes and two profiles:
 
 - **Nix** (`vim.g.nix_managed = true`): `nix/mkNeovim.nix` strips `~/.config/nvim` from `rtp`, embeds `init.lua`, `lua/`, `after/`, `snippets/`, and `extra/` via `lib.fileset.unions`, and wires plugins into `start/` and `opt/`.
 - **Non-Nix** (`vim.g.nix_managed` unset): `init.lua` installs pinned plugins from `lua/plugins_lock.lua` via `vim.pack.add()`, storing the lockfile at `stdpath("state")/nvim-pack-lock.json`.
-- **Profiles**: `default` (full terminal config + 49 Treesitter grammars) and `vscode` (`lua/core/` + `lua/vscode/` + grammars).
+- **Profiles**: `default` (full terminal config + 52 Treesitter grammars) and `vscode` (`lua/core/` + `lua/vscode/` + grammars).
 - **Flake outputs**: `packages.<system>.{default,vscode,nvim-dev}` (`default` exposes `passthru.snippets` for `nix-config`), `apps.<system>.gen-lock`, and `checks.<system>.plugins-lock`.
 
 ## Layout

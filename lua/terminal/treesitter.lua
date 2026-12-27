@@ -3,6 +3,9 @@
 -- installed on demand in the background and attached once ready.
 local installing = {}
 
+-- Allow ```lean4 fenced blocks in Markdown to reuse the `lean` grammar.
+vim.treesitter.language.register("lean", "lean4")
+
 -- Languages where Neovim's built-in indent/*.vim behaves better than treesitter indent.
 local skip_ts_indent = {
   haskell = true,
