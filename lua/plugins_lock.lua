@@ -28,7 +28,7 @@ return {
   {
     name = "conform.nvim",
     src = "https://github.com/stevearc/conform.nvim",
-    version = "a4938f667f36de219b97becb363c6d2296150ef2",
+    version = "d016443b1275c990cb7b278777e1129ee403191f",
     group = "default",
     lazy = true,
     vscode_eager = false,
@@ -36,7 +36,7 @@ return {
   {
     name = "dropbar.nvim",
     src = "https://github.com/Bekaboo/dropbar.nvim",
-    version = "v14.3.0",
+    version = "v14.3.1",
     group = "default",
     lazy = true,
     vscode_eager = false,
@@ -44,7 +44,7 @@ return {
   {
     name = "evergarden-nvim",
     src = "https://codeberg.org/evergarden/nvim",
-    version = "574fddc3b4c8c42956b4f16d97d41e57db033a65",
+    version = "5f489fa82c8c5504f707236787709be8d99b8b2f",
     group = "default",
     lazy = false,
     vscode_eager = false,
@@ -100,7 +100,7 @@ return {
   {
     name = "lz.n",
     src = "https://github.com/lumen-oss/lz.n",
-    version = "v3.2.0",
+    version = "v3.2.1",
     group = "default",
     lazy = false,
     vscode_eager = false,
@@ -108,7 +108,7 @@ return {
   {
     name = "mini.nvim",
     src = "https://github.com/nvim-mini/mini.nvim",
-    version = "v0.18.0",
+    version = "v0.19.0",
     group = "core",
     lazy = false,
     vscode_eager = false,
@@ -132,7 +132,7 @@ return {
   {
     name = "nvim-dap",
     src = "https://codeberg.org/mfussenegger/nvim-dap",
-    version = "cfa2d58f4537aca6ca83e2de1a0d9f1491121264",
+    version = "844fb68fb8716fb85e68e133668f4f195ac7aa5f",
     group = "default",
     lazy = true,
     vscode_eager = false,
@@ -164,7 +164,7 @@ return {
   {
     name = "nvim-lint",
     src = "https://codeberg.org/mfussenegger/nvim-lint",
-    version = "6bf29b9dbdad60b38b489b23309c22ba6d4c915a",
+    version = "f6809e3dd663da341a8f9d48307fa43948a0f8e2",
     group = "default",
     lazy = true,
     vscode_eager = false,
@@ -172,7 +172,7 @@ return {
   {
     name = "nvim-lspconfig",
     src = "https://github.com/neovim/nvim-lspconfig",
-    version = "v2.13.0",
+    version = "v2.14.0",
     group = "default",
     lazy = false,
     vscode_eager = false,
@@ -196,7 +196,7 @@ return {
   {
     name = "nvim-treesitter",
     src = "https://github.com/nvim-treesitter/nvim-treesitter",
-    version = "a7250f678e38943f12cd72c6d962ad564626c0aa",
+    version = "8ba77e79d8d734ac2184bfee0aaff397d3eb7f49",
     group = "core",
     lazy = false,
     vscode_eager = true,
@@ -204,7 +204,7 @@ return {
   {
     name = "nvim-treesitter-textobjects",
     src = "https://github.com/nvim-treesitter/nvim-treesitter-textobjects",
-    version = "5c7b0263797dfd1bd6202f2b219f3b53a80b2187",
+    version = "34c0fd669f59b4e4f3d5d0e35989007cce9d7a4c",
     group = "core",
     lazy = true,
     vscode_eager = true,
@@ -212,7 +212,7 @@ return {
   {
     name = "nvim-ts-autotag",
     src = "https://github.com/windwp/nvim-ts-autotag",
-    version = "d7220b55e16ed3c04e88086256def5d282429493",
+    version = "1d0a655cbb22cfd01d489bf95e990b40d075b477",
     group = "default",
     lazy = true,
     vscode_eager = false,
@@ -244,7 +244,7 @@ return {
   {
     name = "rustaceanvim",
     src = "https://github.com/mrcjkb/rustaceanvim",
-    version = "v9.2.3",
+    version = "v9.2.4",
     group = "default",
     lazy = false,
     vscode_eager = false,
