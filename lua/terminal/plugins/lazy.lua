@@ -175,7 +175,42 @@ local specs = {
   {
     "smart-splits.nvim",
     event = "DeferredUIEnter",
+    before = function()
+      pcall(vim.cmd.packadd, "smart-splits-backend-rex")
+    end,
     keys = {
+      {
+        "<C-h>",
+        function()
+          require("smart-splits").move_cursor_left()
+        end,
+        mode = "n",
+        desc = "Move focus to the left window",
+      },
+      {
+        "<C-j>",
+        function()
+          require("smart-splits").move_cursor_down()
+        end,
+        mode = "n",
+        desc = "Move focus to the lower window",
+      },
+      {
+        "<C-k>",
+        function()
+          require("smart-splits").move_cursor_up()
+        end,
+        mode = "n",
+        desc = "Move focus to the upper window",
+      },
+      {
+        "<C-l>",
+        function()
+          require("smart-splits").move_cursor_right()
+        end,
+        mode = "n",
+        desc = "Move focus to the right window",
+      },
       {
         "<C-Up>",
         function()
@@ -212,6 +247,10 @@ local specs = {
     after = function()
       require("smart-splits").setup({
         ignored_filetypes = { "snacks_picker_list", "snacks_picker_input" },
+        mux = {
+          backend = "smart-splits-backend-rex",
+          warn_if_unusable = false,
+        },
       })
     end,
   },

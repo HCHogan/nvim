@@ -250,6 +250,14 @@ return {
     vscode_eager = false,
   },
   {
+    name = "smart-splits-backend-rex",
+    src = "https://github.com/rawnly/smart-splits-backend-rex",
+    version = "0.0.7",
+    group = "default",
+    lazy = true,
+    vscode_eager = false,
+  },
+  {
     name = "smart-splits.nvim",
     src = "https://github.com/smart-splits-nvim/smart-splits.nvim",
     version = "v3.0.0",

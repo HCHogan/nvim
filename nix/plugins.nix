@@ -13,6 +13,18 @@
     meta.homepage = "https://github.com/jeffrom/nvim-osc7577";
   };
 
+  smart-splits-backend-rex = pkgs.vimUtils.buildVimPlugin {
+    pname = "smart-splits-backend-rex";
+    version = "0.0.7";
+    src = pkgs.fetchFromGitHub {
+      owner = "rawnly";
+      repo = "smart-splits-backend-rex";
+      tag = "0.0.7";
+      hash = "sha256-omTdKesWZbTK/qE6lICM0s67+/xMGe5iehu/MZKWvqo=";
+    };
+    meta.homepage = "https://github.com/rawnly/smart-splits-backend-rex";
+  };
+
   # 1.11.0 is the first to configure emmylua_ls; nixpkgs has an older commit.
   # Go back to vp.lazydev-nvim once it has caught up.
   lazydev-nvim = vp.lazydev-nvim.overrideAttrs {
@@ -158,6 +170,7 @@ in {
     (entry vp.nvim-lint {optional = true;})
     (entry vp.noice-nvim {optional = true;})
     (entry vp.smart-splits-nvim {optional = true;})
+    (entry smart-splits-backend-rex {optional = true;})
     (entry vp.which-key-nvim {optional = true;})
     (entry vp.gitsigns-nvim {optional = true;})
     (entry vp.conform-nvim {optional = true;})

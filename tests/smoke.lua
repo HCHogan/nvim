@@ -92,6 +92,12 @@ local ok_all, err_all = xpcall(function()
   local ss_cfg = require("smart-splits.config")
   check(vim.list_contains(ss_cfg.ignored_filetypes, "snacks_picker_list"), "smart-splits missing snacks_picker_list")
   check(vim.list_contains(ss_cfg.ignored_filetypes, "snacks_picker_input"), "smart-splits missing snacks_picker_input")
+  check(ss_cfg.mux.backend == "smart-splits-backend-rex", "smart-splits mux backend mismatch")
+  check(ss_cfg.mux.warn_if_unusable == false, "smart-splits warn_if_unusable should be false")
+  check(package.loaded["smart-splits-backend-rex"] ~= nil, "smart-splits-backend-rex not loaded")
+  for _, entry in ipairs(require("smart-splits.backend").report()) do
+    check(entry.status ~= "invalid", "smart-splits backend invalid: " .. tostring(entry.reason))
+  end
 
   if nix_managed then
     check(seen["codesnap.nvim"] == true, "codesnap.nvim should be registered in Nix mode")
