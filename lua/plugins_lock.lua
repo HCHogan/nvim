@@ -34,6 +34,14 @@ return {
     vscode_eager = false,
   },
   {
+    name = "diffbandit.nvim",
+    src = "https://github.com/CoreyKaylor/diffbandit.nvim",
+    version = "v0.6.0",
+    group = "default",
+    lazy = true,
+    vscode_eager = false,
+  },
+  {
     name = "dropbar.nvim",
     src = "https://github.com/Bekaboo/dropbar.nvim",
     version = "v14.3.1",

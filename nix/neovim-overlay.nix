@@ -65,6 +65,7 @@ in {
       plugins = defaultPlugins;
       inherit configDir;
       extraEnv = devExtraEnv;
+      diffbanditPlugin = final.vimPlugins.diffbandit-nvim;
     };
 
     vscode = mkNeovim {

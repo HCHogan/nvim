@@ -173,6 +173,7 @@ in {
     (entry smart-splits-backend-rex {optional = true;})
     (entry vp.which-key-nvim {optional = true;})
     (entry vp.gitsigns-nvim {optional = true;})
+    (entry vp.diffbandit-nvim {optional = true;})
     (entry vp.conform-nvim {optional = true;})
     (entry vp.dropbar-nvim {optional = true;})
     (entry vp.telescope-fzf-native-nvim {

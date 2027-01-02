@@ -11,6 +11,7 @@
   withPython3 ? false,
   withNodeJs ? false,
   binName ? "nvim",
+  diffbanditPlugin ? null,
 }: let
   nvimConfigPkg = pkgs.stdenvNoCC.mkDerivation {
     pname = "hank-nvim-config";
@@ -80,15 +81,23 @@
     wrapperArgs = envWrapperArgs;
   };
   final =
-    if binName == "nvim"
+    if binName == "nvim" && diffbanditPlugin == null
     then wrapped
     else
       pkgs.symlinkJoin {
         name = "${binName}-${pkgs.neovim-unwrapped.version}";
         paths = [wrapped];
-        postBuild = ''
-          mv "$out/bin/nvim" "$out/bin/${binName}"
-        '';
+        nativeBuildInputs = lib.optionals (diffbanditPlugin != null) [pkgs.makeWrapper];
+        meta = (wrapped.meta or {}) // {mainProgram = binName;};
+        postBuild =
+          lib.optionalString (binName != "nvim") ''
+            mv "$out/bin/nvim" "$out/bin/${binName}"
+          ''
+          + lib.optionalString (diffbanditPlugin != null) ''
+            makeWrapper "${diffbanditPlugin}/bin/diffbandit" "$out/bin/diffbandit" \
+              --set-default DIFFBANDIT_NVIM "$out/bin/${binName}"
+            ln -s diffbandit "$out/bin/git-diffbandit"
+          '';
       };
 in
   # Consumers (the VS Code extension in nix-config) read the snippets from here, not from the repo layout.

@@ -99,6 +99,10 @@ local ok_all, err_all = xpcall(function()
     check(entry.status ~= "invalid", "smart-splits backend invalid: " .. tostring(entry.reason))
   end
 
+  check(seen["diffbandit.nvim"] == true, "diffbandit.nvim should be registered")
+  check(package.loaded["diffbandit"] ~= nil, "diffbandit.nvim did not load")
+  check(vim.fn.exists(":DiffBandit") == 2, ":DiffBandit user command missing")
+
   if nix_managed then
     check(seen["codesnap.nvim"] == true, "codesnap.nvim should be registered in Nix mode")
     local cs = require("codesnap.static").config

@@ -46,7 +46,162 @@ local wk_spec = {
   wk_entry("ac", "󰆧", "cyan", { mode = { "x", "o" } }),
   wk_entry("ic", "󰆧", "cyan", { mode = { "x", "o" } }),
   wk_group("<leader>d", "Debugger", "󰃤", "red"),
+  wk_group("<leader>D", "DiffBandit", "󰦓", "blue"),
 }
+
+local function diffbandit_neighbor(dir)
+  local db = package.loaded["diffbandit"]
+  if not (db and db.is_running({ panel = true })) then
+    return nil
+  end
+  local cur = vim.api.nvim_get_current_win()
+  if vim.api.nvim_win_get_config(cur).relative ~= "" then
+    return nil
+  end
+
+  local function rect(win)
+    local pos = vim.api.nvim_win_get_position(win)
+    return {
+      top = pos[1],
+      left = pos[2],
+      bottom = pos[1] + vim.api.nvim_win_get_height(win),
+      right = pos[2] + vim.api.nvim_win_get_width(win),
+    }
+  end
+
+  local function span_dist(point, lo, hi)
+    if point < lo then
+      return lo - point
+    elseif point >= hi then
+      return point - hi + 1
+    end
+    return 0
+  end
+
+  local function is_navigable(win)
+    local cfg = vim.api.nvim_win_get_config(win)
+    if cfg.relative ~= "" or cfg.focusable == false then
+      return false
+    end
+    local buf = vim.api.nvim_win_get_buf(win)
+    if
+      vim.api.nvim_win_get_height(win) == 1
+      and vim.bo[buf].buftype == "nofile"
+      and not vim.bo[buf].modifiable
+      and vim.api.nvim_buf_get_name(buf) == ""
+    then
+      return false
+    end
+    return true
+  end
+
+  local a = rect(cur)
+  local anchor_row = a.top + vim.fn.winline() - 1
+  local anchor_col = a.left + vim.fn.wincol() - 1
+  local best_win, best_primary, best_secondary
+
+  for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+    if win ~= cur and is_navigable(win) then
+      local b = rect(win)
+      local primary, secondary
+      if dir == "left" and b.right <= a.left and math.min(a.bottom, b.bottom) > math.max(a.top, b.top) then
+        primary = a.left - b.right
+        secondary = span_dist(anchor_row, b.top, b.bottom)
+      elseif dir == "right" and b.left >= a.right and math.min(a.bottom, b.bottom) > math.max(a.top, b.top) then
+        primary = b.left - a.right
+        secondary = span_dist(anchor_row, b.top, b.bottom)
+      elseif dir == "up" and b.bottom <= a.top and math.min(a.right, b.right) > math.max(a.left, b.left) then
+        primary = a.top - b.bottom
+        secondary = span_dist(anchor_col, b.left, b.right)
+      elseif dir == "down" and b.top >= a.bottom and math.min(a.right, b.right) > math.max(a.left, b.left) then
+        primary = b.top - a.bottom
+        secondary = span_dist(anchor_col, b.left, b.right)
+      end
+      if
+        primary
+        and (not best_primary or primary < best_primary or (primary == best_primary and secondary < best_secondary))
+      then
+        best_win, best_primary, best_secondary = win, primary, secondary
+      end
+    end
+  end
+  return best_win
+end
+
+local function smart_move(dir)
+  local target = diffbandit_neighbor(dir)
+  if target then
+    vim.api.nvim_set_current_win(target)
+    return
+  end
+  require("smart-splits")["move_cursor_" .. dir]()
+end
+
+local function blend_hex(bg, fg, alpha)
+  local function rgb(hex)
+    return tonumber(hex:sub(2, 3), 16), tonumber(hex:sub(4, 5), 16), tonumber(hex:sub(6, 7), 16)
+  end
+  local br, bg_c, bb = rgb(bg)
+  local fr, fg_c, fb = rgb(fg)
+  local function mix(a, b)
+    return math.floor(a + (b - a) * alpha + 0.5)
+  end
+  return string.format("#%02x%02x%02x", mix(br, fr), mix(bg_c, fg_c), mix(bb, fb))
+end
+
+local function diffbandit_theme()
+  local ok, eg_colors = pcall(require, "evergarden.colors")
+  if not ok then
+    return { auto_refresh = true }
+  end
+  local c = eg_colors.get()
+  local light = vim.o.background == "light"
+  local panel_current_bg = light and c.surface1 or c.surface0
+  return {
+    auto_refresh = false,
+    colors = {
+      add = blend_hex(c.base, c.green, light and 0.25 or 0.18),
+      delete = blend_hex(c.base, c.red, light and 0.24 or 0.19),
+      change = blend_hex(c.base, c.blue, light and 0.28 or 0.18),
+      change_emphasis = blend_hex(c.base, c.blue, light and 0.42 or 0.32),
+    },
+    highlights = {
+      DiffBanditStatus = { bg = c.mantle, fg = c.text },
+      DiffBanditStatusLine = { bg = c.mantle, fg = c.subtext0 },
+      DiffBanditStatusAccent = { bg = c.mantle, fg = c.green, bold = true },
+      DiffBanditStatusMuted = { bg = c.mantle, fg = c.overlay2 },
+      DiffBanditAccentText = { fg = c.green, bold = true },
+      DiffBanditMutedText = { fg = c.overlay2 },
+      DiffBanditSplit = { fg = c.surface1, bg = c.base },
+      DiffBanditPanelCurrent = { bg = panel_current_bg },
+      DiffBanditPanelCurrentMarker = { fg = c.green, bg = panel_current_bg, bold = true },
+      DiffBanditFold = { bg = c.mantle, fg = c.overlay2, italic = true },
+      DiffBanditFoldLineNumber = { bg = c.mantle, fg = c.overlay1 },
+      DiffBanditOverviewCursor = { fg = c.green, underline = true, sp = c.green, bold = true },
+      DiffBanditLogHash = { fg = c.pink },
+      DiffBanditLogRef = { fg = c.aqua },
+      DiffBanditLogHead = { fg = c.green, bold = true },
+      DiffBanditLogTag = { fg = c.yellow },
+    },
+  }
+end
+
+local function diffbandit_opts()
+  return {
+    git = {
+      panel = {
+        width = 30,
+        view = "tree",
+      },
+    },
+    merge = {
+      auto_apply_non_conflicting = true,
+    },
+    ui = {
+      theme = diffbandit_theme(),
+    },
+  }
+end
 
 local react_filetypes = {
   "javascript",
@@ -182,7 +337,7 @@ local specs = {
       {
         "<C-h>",
         function()
-          require("smart-splits").move_cursor_left()
+          smart_move("left")
         end,
         mode = "n",
         desc = "Move focus to the left window",
@@ -190,7 +345,7 @@ local specs = {
       {
         "<C-j>",
         function()
-          require("smart-splits").move_cursor_down()
+          smart_move("down")
         end,
         mode = "n",
         desc = "Move focus to the lower window",
@@ -198,7 +353,7 @@ local specs = {
       {
         "<C-k>",
         function()
-          require("smart-splits").move_cursor_up()
+          smart_move("up")
         end,
         mode = "n",
         desc = "Move focus to the upper window",
@@ -206,7 +361,7 @@ local specs = {
       {
         "<C-l>",
         function()
-          require("smart-splits").move_cursor_right()
+          smart_move("right")
         end,
         mode = "n",
         desc = "Move focus to the right window",
@@ -322,11 +477,43 @@ local specs = {
           map("n", "<leader>hp", gitsigns.preview_hunk, { desc = "Git preview hunk" })
           map("n", "<leader>hi", gitsigns.preview_hunk_inline, { desc = "Git preview hunk inline" })
           map("n", "<leader>hb", gitsigns.blame_line, { desc = "Git blame line" })
-          map("n", "<leader>hd", gitsigns.diffthis, { desc = "Git diff against index" })
+          map("n", "<leader>hd", function()
+            require("lz.n").trigger_load("diffbandit.nvim")
+            require("diffbandit").git_file(nil, { mode = "unstaged" })
+          end, { desc = "Git diff against index" })
           map("n", "<leader>hD", function()
-            gitsigns.diffthis("@")
-          end, { desc = "Git diff against last commit" })
+            require("lz.n").trigger_load("diffbandit.nvim")
+            require("diffbandit").git_file(nil, { mode = "all" })
+          end, { desc = "Git diff against HEAD" })
           map("n", "<leader>tb", gitsigns.toggle_current_line_blame, { desc = "Toggle git blame line" })
+        end,
+      })
+    end,
+  },
+
+  {
+    "diffbandit.nvim",
+    cmd = { "DiffBandit", "DiffBanditLaunch" },
+    keys = {
+      { "<leader>D<space>", "<Cmd>DiffBandit menu<CR>", desc = "DiffBandit menu" },
+      { "<leader>Dg", "<Cmd>DiffBandit git<CR>", desc = "Git diff (all changes)" },
+      { "<leader>Df", "<Cmd>DiffBandit current<CR>", desc = "Git diff (current file)" },
+      { "<leader>Dc", "<Cmd>DiffBandit commit<CR>", desc = "Git commit panel" },
+      { "<leader>Dl", "<Cmd>DiffBandit log<CR>", desc = "Git log" },
+      { "<leader>Db", "<Cmd>DiffBandit branches<CR>", desc = "Git branches" },
+      { "<leader>Ds", "<Cmd>DiffBandit stashes<CR>", desc = "Git stashes" },
+      { "<leader>Dr", "<Cmd>DiffBandit reflog<CR>", desc = "Git reflog / jj ops" },
+      { "<leader>Dm", "<Cmd>DiffBandit merge<CR>", desc = "Merge conflicts" },
+      { "<leader>Dp", "<Cmd>DiffBandit pr<CR>", desc = "GitHub PR review" },
+      { "<leader>Do", "<Cmd>DiffBandit orig<CR>", desc = "Diff buffer vs disk" },
+    },
+    after = function()
+      local diffbandit = require("diffbandit")
+      diffbandit.setup(diffbandit_opts())
+      vim.api.nvim_create_autocmd("ColorScheme", {
+        group = vim.api.nvim_create_augroup("diffbandit-evergarden-theme", { clear = true }),
+        callback = function()
+          diffbandit.setup(diffbandit_opts())
         end,
       })
     end,
@@ -410,7 +597,45 @@ local specs = {
       },
     },
     after = function()
-      require("dropbar").setup()
+      local default_enable = require("dropbar.configs").opts.bar.enable
+      require("dropbar").setup({
+        bar = {
+          enable = function(buf, win, info)
+            local db = package.loaded["diffbandit"]
+            if
+              db
+              and vim.api.nvim_win_is_valid(win)
+              and db.is_running({ tab = vim.api.nvim_win_get_tabpage(win), panel = true })
+            then
+              return false
+            end
+            if type(default_enable) == "function" then
+              return default_enable(buf, win, info)
+            end
+            return default_enable == true
+          end,
+        },
+      })
+
+      -- DiffBandit registers sessions after opening windows, so strip any dropbar
+      -- winbar attached during Session.start once the session opens or switches files.
+      vim.api.nvim_create_autocmd("User", {
+        group = vim.api.nvim_create_augroup("dropbar-skip-diffbandit", { clear = true }),
+        pattern = { "DiffBanditSessionOpen", "DiffBanditFileChanged" },
+        callback = function(ev)
+          local tab = (type(ev.data) == "table" and ev.data.tabpage) or vim.api.nvim_get_current_tabpage()
+          if not vim.api.nvim_tabpage_is_valid(tab) then
+            return
+          end
+          local bar_utils = require("dropbar.utils.bar")
+          for _, win in ipairs(vim.api.nvim_tabpage_list_wins(tab)) do
+            if vim.api.nvim_win_is_valid(win) and vim.wo[win].winbar:find("dropbar", 1, true) then
+              pcall(bar_utils.exec, "del", { win = win })
+              vim.wo[win].winbar = ""
+            end
+          end
+        end,
+      })
     end,
   },
 
